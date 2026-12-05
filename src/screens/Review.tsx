@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isRomaji, toHiragana } from 'wanakana';
+import { isRomaji } from 'wanakana';
 import { Ruby } from '../components/Ruby';
-import { checkEn, checkJp } from '../lib/answer';
+import { checkEn, checkJp, kanaPreview } from '../lib/answer';
 import { hasKanji, toPlain, toReading } from '../lib/furigana';
 import { speak } from '../lib/speech';
 import { Rating, type Grade } from '../lib/srs';
@@ -85,7 +85,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   }
 
   const progress = Math.round((pos / queue.length) * 100);
-  const converted = item.dir === 'recall' && typed && isRomaji(typed.replace(/[\s-]/g, '')) ? toHiragana(typed) : '';
+  const converted = item.dir === 'recall' && typed && isRomaji(typed.replace(/[\s-]/g, '')) ? kanaPreview(typed, toReading(word.jp)) : '';
   const romajiPreview = converted && !/[a-z]/i.test(converted) ? converted : '';
 
   return (

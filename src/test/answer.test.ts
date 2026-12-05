@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkEn, checkJp } from '../lib/answer';
+import { checkEn, checkJp, kanaPreview } from '../lib/answer';
 
 describe('Japanese answers', () => {
   it('accepts kana, kanji, katakana and romaji', () => {
@@ -40,5 +40,24 @@ describe('English answers', () => {
   });
   it('accepts digits listed as meanings', () => {
     expect(checkEn('4', ['four', '4'])).toBe(true);
+  });
+});
+
+describe('romaji preview', () => {
+  it('uses katakana for katakana words', () => {
+    expect(kanaPreview('doresu', 'ドレス')).toBe('ドレス');
+    expect(kanaPreview('ko-hi-', 'コーヒー')).toBe('コーヒー');
+    expect(kanaPreview('dore', 'ドレス')).toBe('ドレ');
+  });
+  it('uses hiragana for hiragana words', () => {
+    expect(kanaPreview('taberu', 'たべる')).toBe('たべる');
+    expect(kanaPreview('kippu', 'きっぷ')).toBe('きっぷ');
+  });
+  it('follows the expected script part by part in mixed words', () => {
+    expect(kanaPreview('suki-jou', 'スキーじょう')).toBe('スキーじょう');
+    expect(kanaPreview('mantan', 'まんタン')).toBe('まんタン');
+  });
+  it('continues in the main script when the answer is longer than expected', () => {
+    expect(kanaPreview('doresuga', 'ドレス')).toBe('ドレスガ');
   });
 });

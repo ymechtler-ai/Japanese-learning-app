@@ -1,4 +1,4 @@
-import { toHiragana, toRomaji } from 'wanakana';
+import { toHiragana, toKatakana, toRomaji } from 'wanakana';
 
 const JP_STRIP = /[\s　、。，．,.!！?？・〜～「」『』（）()]/g;
 
@@ -83,4 +83,28 @@ export function checkEn(input: string, meanings: string[]): boolean {
     const allowed = form.length >= 8 ? 2 : form.length >= 5 ? 1 : 0;
     return levenshtein(got, form) <= allowed;
   });
+}
+
+const isKatakanaChar = (c: string) => /[\u30a0-\u30ff]/.test(c);
+const isHiraganaChar = (c: string) => /[\u3040-\u309f]/.test(c);
+
+/**
+ * Live kana preview for a romaji answer, written in the same script as the expected answer:
+ * "doresu" for ドレス -> ドレス, "taberu" for たべる -> たべる, "suki-jou" for スキーじょう -> スキーじょう.
+ * Romaji converts to hiragana and katakana character for character, so each position takes
+ * the script of the expected reading at that position (the majority script past its end).
+ */
+export function kanaPreview(typed: string, expectedReading: string): string {
+  const hira = [...toHiragana(typed)];
+  const kata = [...toKatakana(typed)];
+  if (hira.length !== kata.length) return hira.join('');
+  const exp = [...expectedReading];
+  const mostlyKatakana = exp.filter(isKatakanaChar).length > exp.filter(isHiraganaChar).length;
+  return hira
+    .map((h, i) => {
+      const e = exp[i];
+      const useKatakana = e !== undefined && isKatakanaChar(e) ? true : e !== undefined && isHiraganaChar(e) ? false : mostlyKatakana;
+      return useKatakana ? kata[i] : h;
+    })
+    .join('');
 }
