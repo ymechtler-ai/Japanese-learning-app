@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, reinsertPosition, spreadSiblings, wordStatus, type StudyItem } from '../lib/srs';
+import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, reinsertPosition, spreadSiblings, wordStatus, countIntroducedToday, countAddedDirectionsToday, type StudyItem } from '../lib/srs';
 import { DEFAULT_SETTINGS, type Settings, type WordRow } from '../lib/types';
 
 const DAY = 86_400_000;
@@ -135,5 +135,45 @@ describe('confusable groups', () => {
     expect(later.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(0);
     const tomorrow = buildReviewSession({ words, cards: introduced, settings: s2, now: now2 + DAY }, ['directions']);
     expect(tomorrow.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(2);
+  });
+});
+
+describe('turning on listening (or any direction) later', () => {
+  const now3 = new Date('2026-12-14T12:00:00').getTime();
+  const s0: Settings = { ...DEFAULT_SETTINGS, directions: { recognition: true, recall: true, listening: false } };
+  const sOn: Settings = { ...DEFAULT_SETTINGS, newPerDay: 15, directions: { recognition: true, recall: true, listening: true } };
+  // 30 started words, both directions due: a backlog bigger than a session
+  const words = Array.from({ length: 40 }, (_, i) => word(`w-${String(i).padStart(2, '0')}`));
+  const cards = words.slice(0, 30).flatMap((w) =>
+    (['recognition', 'recall'] as const).map((dir) => applyRating(newCardRow(w.id, dir, now3 - 5 * DAY), Rating.Good, s0, now3 - 5 * DAY)),
+  );
+
+  it('still mixes some listening cards and new words in when reviews are backed up', () => {
+    const plan = buildReviewSession({ words, cards, settings: sOn, now: now3 }, ['food']);
+    expect(plan.dueCount).toBeGreaterThan(sOn.sessionSize);
+    expect(plan.items).toHaveLength(sOn.sessionSize);
+    const started = new Set(cards.map((c) => c.wordId));
+    const listeningForStarted = plan.items.filter((i) => i.dir === 'listening' && started.has(i.wordId));
+    expect(listeningForStarted.length).toBe(3);
+    expect(plan.newCount).toBe(1); // 1 new word x 3 directions
+    expect(plan.items.filter((i) => !i.isNew)).toHaveLength(14); // 70% still reviews
+  });
+
+  it('adds listening to the best-known words first', () => {
+    const strong = cards.map((c) => (c.wordId === 'w-17' ? { ...c, fsrs: { ...c.fsrs, stability: 50 } } : c));
+    const plan = buildReviewSession({ words, cards: strong, settings: sOn, now: now3 }, ['food']);
+    expect(plan.items.some((i) => i.wordId === 'w-17' && i.dir === 'listening')).toBe(true);
+  });
+
+  it('uses all the room for listening when reviews are caught up and no new words are left', () => {
+    const caughtUp = cards.map((c) => ({ ...c, due: now3 + DAY }));
+    const plan = buildReviewSession({ words: words.slice(0, 30), cards: caughtUp, settings: sOn, now: now3 }, ['food']);
+    expect(plan.items.filter((i) => i.dir === 'listening')).toHaveLength(15); // daily limit = newPerDay
+  });
+
+  it("doesn't count a listening card on an old word as a new word today", () => {
+    const withListening = [...cards, newCardRow('w-00', 'listening', now3)];
+    expect(countIntroducedToday(withListening, now3)).toBe(0);
+    expect(countAddedDirectionsToday(withListening, now3)).toBe(1);
   });
 });

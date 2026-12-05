@@ -130,11 +130,29 @@ function studyableWords(words: WordRow[], settings: Settings) {
   return words.filter((w) => !w.retired && !w.suspended && !disabled.has(w.deck));
 }
 
+/** Each started word's first card (when the word itself was introduced, and whether by triage). */
+function firstCards(cards: CardRow[]): Map<string, CardRow> {
+  const first = new Map<string, CardRow>();
+  for (const c of cards) {
+    const f = first.get(c.wordId);
+    if (!f || c.introducedAt < f.introducedAt) first.set(c.wordId, c);
+  }
+  return first;
+}
+
+/** Words introduced today through study (not triage). A direction added to an older word doesn't count. */
 export function countIntroducedToday(cards: CardRow[], now: number) {
   const today = dayKey(now);
-  const ids = new Set<string>();
-  for (const c of cards) if (!c.viaTriage && dayKey(c.introducedAt) === today) ids.add(c.wordId);
-  return ids.size;
+  let n = 0;
+  for (const f of firstCards(cards).values()) if (!f.viaTriage && dayKey(f.introducedAt) === today) n++;
+  return n;
+}
+
+/** Cards added today for a direction of a word that was started on an earlier day. */
+export function countAddedDirectionsToday(cards: CardRow[], now: number) {
+  const today = dayKey(now);
+  const first = firstCards(cards);
+  return cards.filter((c) => dayKey(c.introducedAt) === today && dayKey(first.get(c.wordId)!.introducedAt) !== today).length;
 }
 
 /** Words that have no cards yet, in deck order, interleaved across decks for variety. */
@@ -281,7 +299,7 @@ export function pickNewWords(words: WordRow[], cards: CardRow[], settings: Setti
   const groupOf = groupLookup(words);
   const today = dayKey(now);
   const perGroup = new Map<string, Set<string>>();
-  for (const c of cards) {
+  for (const c of firstCards(cards).values()) {
     const g = groupOf(c.wordId);
     if (!g || c.viaTriage || dayKey(c.introducedAt) !== today) continue;
     if (!perGroup.has(g)) perGroup.set(g, new Set());
@@ -307,28 +325,48 @@ export interface SessionPlan {
   newCount: number;
 }
 
-/** Due cards first (weakest first), then new words if there is room and daily allowance left. */
+/** Share of a session kept for new cards (new words, newly enabled directions) when reviews are backed up. */
+export const NEW_SHARE = 0.3;
+
+/**
+ * A review session:
+ * - due cards, weakest first
+ * - new cards: brand-new words, and cards for a direction switched on later (e.g. listening)
+ *   for words already being studied. If there are fewer due cards than the session size, new
+ *   cards fill the rest; if reviews are backed up, they still get ~30% of the session so new
+ *   material and listening keep coming. Due cards that don't fit stay due for the next session.
+ * Then everything is spaced out (spreadSiblings).
+ */
 export function buildReviewSession({ words, cards, settings, now }: BuildInput, deckOrder: string[]): SessionPlan {
-  const dirs = new Set(activeDirections(settings));
+  const size = settings.sessionSize;
+  const dirs = activeDirections(settings);
+  const dirSet = new Set(dirs);
   const ok = new Set(studyableWords(words, settings).map((w) => w.id));
   const due = cards
-    .filter((c) => ok.has(c.wordId) && dirs.has(c.dir) && c.due <= now)
+    .filter((c) => ok.has(c.wordId) && dirSet.has(c.dir) && c.due <= now)
     .sort((a, b) => priority(b, now) - priority(a, now));
-  const items: StudyItem[] = due.slice(0, settings.sessionSize).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
 
-  // Directions newly switched on in settings: give already-started words the missing card.
-  const missing = missingCards(words, cards, settings).slice(0, Math.max(0, settings.sessionSize - items.length));
-  items.push(...missing);
-  const roomForNew = Math.max(0, settings.sessionSize - items.length);
-  const allowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
-  const newWords = pickNewWords(words, cards, settings, deckOrder, Math.min(allowance, Math.ceil(roomForNew / dirs.size)), now);
+  // Candidates, each within its own daily limit
+  const added = missingCards(words, cards, settings).slice(0, Math.max(0, settings.newPerDay - countAddedDirectionsToday(cards, now)));
+  const wordAllowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
+  const candidates = pickNewWords(words, cards, settings, deckOrder, Math.min(wordAllowance, Math.ceil(size / dirs.length)), now);
+
+  // Room for new cards, shared between added directions and new words
+  const budget = due.length >= size ? Math.ceil(size * NEW_SHARE) : size - due.length;
+  let addedSlots = Math.min(added.length, candidates.length ? Math.ceil(budget / 2) : budget);
+  const newWords = candidates.slice(0, Math.floor((budget - addedSlots) / dirs.length));
+  addedSlots = Math.min(added.length, budget - newWords.length * dirs.length);
   const newItems: StudyItem[] = [];
-  for (const w of newWords) for (const d of activeDirections(settings)) newItems.push({ wordId: w.id, dir: d, isNew: true });
+  for (const w of newWords) for (const d of dirs) newItems.push({ wordId: w.id, dir: d, isNew: true });
   // All recognition cards of the new words before the recall/listening ones; within that, a
   // daily shuffle rather than deck order.
   newItems.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir) || dailyJitter(a.wordId, now) - dailyJitter(b.wordId, now));
 
-  return { items: spreadSiblings([...items, ...newItems], SIBLING_GAP, groupLookup(words)), dueCount: due.length, newCount: newWords.length };
+  const dueItems = due
+    .slice(0, size - addedSlots - newItems.length)
+    .map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
+  const items = [...dueItems, ...added.slice(0, addedSlots), ...newItems];
+  return { items: spreadSiblings(items, SIBLING_GAP, groupLookup(words)), dueCount: due.length, newCount: newWords.length };
 }
 
 /** Practise the weakest started cards regardless of due date. */
@@ -349,16 +387,23 @@ export function buildWeakSession({ words, cards, settings, now }: BuildInput): S
   );
 }
 
-/** Started words that have no card yet for a direction switched on later in settings. */
+/**
+ * Started words that have no card yet for a direction switched on later in settings (e.g.
+ * listening). Words you know best come first: hearing a word you can already read is the
+ * easiest way into a new direction.
+ */
 export function missingCards(words: WordRow[], cards: CardRow[], settings: Settings): StudyItem[] {
   const have = new Set(cards.map((c) => c.id));
-  const started = new Set(cards.map((c) => c.wordId));
-  const out: StudyItem[] = [];
+  const best = new Map<string, number>();
+  for (const c of cards) best.set(c.wordId, Math.max(best.get(c.wordId) ?? 0, c.fsrs.stability));
+  const out: { item: StudyItem; s: number }[] = [];
   for (const w of studyableWords(words, settings)) {
-    if (!started.has(w.id)) continue;
-    for (const d of activeDirections(settings)) if (!have.has(cardId(w.id, d))) out.push({ wordId: w.id, dir: d, isNew: true });
+    if (!best.has(w.id)) continue;
+    for (const d of activeDirections(settings)) {
+      if (!have.has(cardId(w.id, d))) out.push({ item: { wordId: w.id, dir: d, isNew: true }, s: best.get(w.id)! });
+    }
   }
-  return out;
+  return out.sort((a, b) => b.s - a.s).map((x) => x.item);
 }
 
 export type WordStatus = 'new' | 'learning' | 'known' | 'mastered' | 'struggling';

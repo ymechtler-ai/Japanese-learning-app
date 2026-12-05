@@ -29,6 +29,9 @@ yet or keeps getting wrong, not to words already known.
 - **Scheduling:** FSRS (`ts-fsrs`), with a 90% retention target by default.
   - Session = due cards sorted by *weakness* (forgetting probability + times forgotten +
     wrong last time), then new words within the daily allowance.
+  - If reviews are backed up, ~30% of each session is still kept for new cards (new words and
+    cards for a direction switched on later, e.g. listening), so they never stall. Added
+    directions arrive best-known words first, up to the new-words-per-day number each day.
   - Missed cards come back again later in the same session (up to 3 times).
   - Ties are broken by a stable daily shuffle, never deck order.
   - A word's two directions are kept 4+ cards apart (Japanese → English first).

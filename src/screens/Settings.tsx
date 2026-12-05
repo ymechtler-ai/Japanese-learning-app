@@ -92,6 +92,10 @@ export function Settings() {
         <p className="muted small">
           Typing Japanese: use the Japanese keyboard in Gboard, or just type romaji (e.g. “taberu”) and it's converted.
         </p>
+        <p className="muted small">
+          Switching on a direction for words you've already started adds its cards gradually: a few per session (up to your
+          new-words-per-day number each day), starting with the words you know best. New words get all ticked directions.
+        </p>
       </section>
 
       <section className="card">
