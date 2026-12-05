@@ -21,6 +21,12 @@ export interface DeckWord {
   alt?: string[];
   note?: string;
   tags?: string[];
+  /**
+   * Confusable-set id shared by words that are easy to mix up when learned together
+   * (ここ/そこ/あそこ, 右/左, weekdays...). Members are kept apart in sessions, introduced at most
+   * 2 per day, and shown side by side after answering. Any lowercase id; must have 2+ members.
+   */
+  group?: string;
 }
 
 export interface DeckDef {
@@ -55,6 +61,8 @@ export interface CardRow {
   introducedAt: number;
   viaTriage?: 0 | 1;
   lastCorrect?: 0 | 1;
+  /** 1 when the last flip-card answer was right but took much longer than usual to recall. */
+  slow?: 0 | 1;
 }
 
 export interface ReviewLogRow {
@@ -64,7 +72,10 @@ export interface ReviewLogRow {
   dir: Direction;
   rating: number;
   correct: 0 | 1;
+  /** Total time on the card, including reading the answer. */
   ms: number;
+  /** Time from the card appearing to "Show answer" / "Check" (absent in older logs). */
+  thinkMs?: number;
   at: number;
   mode: 'self' | 'typed' | 'triage';
 }

@@ -24,6 +24,15 @@ describe('built-in deck content', () => {
     expect(new Set(BUILTIN_DECKS.map((d) => d.id)).size).toBe(BUILTIN_DECKS.length);
   });
 
+  it('has confusable groups with at least 2 members', () => {
+    const groups = new Map<string, number>();
+    for (const deck of BUILTIN_DECKS) for (const w of deck.words) if (w.group) groups.set(w.group, (groups.get(w.group) ?? 0) + 1);
+    for (const [g, n] of groups) {
+      expect(g).toMatch(/^[a-z][a-z0-9-]*$/);
+      expect(n, `group ${g}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('gives every kanji a reading and every word a meaning', () => {
     for (const deck of BUILTIN_DECKS) {
       for (const w of deck.words) {

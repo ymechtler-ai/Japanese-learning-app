@@ -51,7 +51,8 @@ export function newCardRow(wordId: string, dir: Direction, now: number, viaTriag
 export function applyRating(row: CardRow, grade: Grade, settings: Settings, now = Date.now()): CardRow {
   const f = makeScheduler(settings, now);
   const { card } = f.next(reviveCard(row.fsrs), new Date(now), grade);
-  return { ...row, fsrs: card, due: card.due.getTime(), lastCorrect: grade === Rating.Again ? 0 : 1 };
+  // A wrong answer is already the stronger signal, so it clears the slow flag.
+  return { ...row, fsrs: card, due: card.due.getTime(), lastCorrect: grade === Rating.Again ? 0 : 1, slow: grade === Rating.Again ? 0 : row.slow };
 }
 
 /** IndexedDB returns Dates fine, but backups (JSON) turn them into strings. */
@@ -74,7 +75,31 @@ export function retrievability(row: CardRow, now = Date.now()): number {
  * it, how often you have forgotten it before, and whether you got it wrong last time.
  */
 export function weakness(row: CardRow, now = Date.now()): number {
-  return (1 - retrievability(row, now)) + 0.4 * Math.min(row.fsrs.lapses, 6) + (row.lastCorrect === 0 ? 0.6 : 0);
+  return (
+    (1 - retrievability(row, now)) +
+    0.4 * Math.min(row.fsrs.lapses, 6) +
+    (row.lastCorrect === 0 ? 0.6 : 0) +
+    (row.slow ? 0.5 : 0) // right, but only after a long hesitation (flip cards)
+  );
+}
+
+/** Stable pseudo-random number in [0,1) per id and study day, used to break ties. */
+export function dailyJitter(id: string, now: number): number {
+  let h = 2166136261;
+  for (const ch of id + dayKey(now)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 2 ** 32;
+}
+
+/**
+ * Review order: weakest first, with a small daily shuffle so cards of near-equal weakness (e.g.
+ * words learned or sorted together) don't come up in deck order. Stable within a day, so the
+ * counts on the home screen match the session.
+ */
+export function priority(row: CardRow, now = Date.now()): number {
+  return weakness(row, now) + 0.15 * dailyJitter(row.id, now);
 }
 
 export const LEECH_LAPSES = 4;
@@ -136,12 +161,24 @@ function idx(order: string[], id: string) {
 
 /** Minimum number of cards between two cards of the same word, where the session allows it. */
 export const SIBLING_GAP = 4;
+/** Minimum number of cards between two words of the same confusable group (ここ/そこ/あそこ...). */
+export const GROUP_GAP = 3;
+
+export type GroupOf = (wordId: string) => string | undefined;
+const noGroups: GroupOf = () => undefined;
+
+export function groupLookup(words: WordRow[]): GroupOf {
+  const m = new Map(words.map((w) => [w.id, w.group]));
+  return (id) => m.get(id);
+}
 
 /**
- * Space out a word's cards (one per direction) so one doesn't give away the other, and show
- * Japanese → English before English → Japanese. Otherwise keeps the given priority order.
+ * Space out cards that would give each other away or blur together:
+ * - a word's own cards (one per direction): at least `gap` cards apart, Japanese → English first
+ * - words of the same confusable group: at least GROUP_GAP cards apart
+ * Otherwise keeps the given priority order.
  */
-export function spreadSiblings(items: StudyItem[], gap = SIBLING_GAP): StudyItem[] {
+export function spreadSiblings(items: StudyItem[], gap = SIBLING_GAP, groupOf: GroupOf = noGroups): StudyItem[] {
   // Within each word, hand its slots to its directions in DIRECTIONS order (recognition first).
   const slots = new Map<string, number[]>();
   items.forEach((it, i) => {
@@ -154,29 +191,42 @@ export function spreadSiblings(items: StudyItem[], gap = SIBLING_GAP): StudyItem
     const byDir = idxs.map((i) => items[i]).sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir));
     idxs.forEach((pos, k) => (ordered[pos] = byDir[k]));
   }
-  // Take the highest-priority card whose word hasn't been shown in the last `gap` cards. If there
-  // is none (e.g. a tiny session), take the one whose word was shown longest ago.
+  // Take the highest-priority card that is far enough from its word and its group. If there is
+  // none (e.g. a tiny session), take the one with the most room.
   const pending = ordered;
   const out: StudyItem[] = [];
-  const lastAt = new Map<string, number>();
-  const since = (it: StudyItem) => out.length - (lastAt.get(it.wordId) ?? -Infinity);
+  const wordAt = new Map<string, number>();
+  const groupAt = new Map<string, number>();
+  const room = (it: StudyItem) => {
+    const w = out.length - (wordAt.get(it.wordId) ?? -Infinity) - gap;
+    const g = groupOf(it.wordId);
+    const gr = g ? out.length - (groupAt.get(g) ?? -Infinity) - GROUP_GAP : Infinity;
+    return Math.min(w, gr);
+  };
   while (pending.length) {
-    let pick = pending.findIndex((it) => since(it) > gap);
-    if (pick === -1) pick = pending.reduce((best, it, i) => (since(it) > since(pending[best]) ? i : best), 0);
+    let pick = pending.findIndex((it) => room(it) > 0);
+    if (pick === -1) pick = pending.reduce((best, it, i) => (room(it) > room(pending[best]) ? i : best), 0);
     const [it] = pending.splice(pick, 1);
-    lastAt.set(it.wordId, out.length);
+    wordAt.set(it.wordId, out.length);
+    const g = groupOf(it.wordId);
+    if (g) groupAt.set(g, out.length);
     out.push(it);
   }
-  return repairSpacing(out, gap);
+  return repairSpacing(out, gap, groupOf);
 }
 
-/** Pairs of the same word that are `gap` or fewer cards apart, plus pairs in the wrong direction order. */
-function spacingProblems(list: StudyItem[], gap: number): number {
+/** Lower is better: same word too close (3 each), same group too close (1 each), wrong direction order (100). */
+function spacingProblems(list: StudyItem[], gap: number, groupOf: GroupOf): number {
   let n = 0;
   const lastDir = new Map<string, number>();
   for (let i = 0; i < list.length; i++) {
     const { wordId, dir } = list[i];
-    for (let j = Math.max(0, i - gap); j < i; j++) if (list[j].wordId === wordId) n++;
+    const g = groupOf(wordId);
+    for (let j = Math.max(0, i - Math.max(gap, GROUP_GAP)); j < i; j++) {
+      if (list[j].wordId === wordId) {
+        if (i - j <= gap) n += 3;
+      } else if (g && i - j <= GROUP_GAP && groupOf(list[j].wordId) === g) n += 1;
+    }
     const d = DIRECTIONS.indexOf(dir);
     if ((lastDir.get(wordId) ?? -1) > d) n += 100;
     lastDir.set(wordId, Math.max(d, lastDir.get(wordId) ?? -1));
@@ -184,10 +234,10 @@ function spacingProblems(list: StudyItem[], gap: number): number {
   return n;
 }
 
-/** The greedy pass can strand a pair near the end; move such cards to the nearest spot that fixes it. */
-function repairSpacing(list: StudyItem[], gap: number): StudyItem[] {
+/** The greedy pass can strand cards near the end; move them to the nearest spot that helps. */
+function repairSpacing(list: StudyItem[], gap: number, groupOf: GroupOf): StudyItem[] {
   let cur = list;
-  let score = spacingProblems(cur, gap);
+  let score = spacingProblems(cur, gap, groupOf);
   for (let round = 0; round < cur.length && score > 0; round++) {
     let best: { list: StudyItem[]; score: number; dist: number } | null = null;
     for (let i = 0; i < cur.length; i++) {
@@ -195,7 +245,7 @@ function repairSpacing(list: StudyItem[], gap: number): StudyItem[] {
       for (let k = 0; k <= rest.length; k++) {
         if (k === i) continue;
         const cand = [...rest.slice(0, k), cur[i], ...rest.slice(k)];
-        const sc = spacingProblems(cand, gap);
+        const sc = spacingProblems(cand, gap, groupOf);
         const dist = Math.abs(k - i);
         if (sc < score && (!best || sc < best.score || (sc === best.score && dist < best.dist))) best = { list: cand, score: sc, dist };
       }
@@ -222,6 +272,35 @@ export function reinsertPosition(queue: StudyItem[], current: number, wordId: st
   return queue.length;
 }
 
+/** New words introduced per confusable group per day, so e.g. ここ/そこ/あそこ arrive on different days. */
+export const NEW_PER_GROUP_PER_DAY = 2;
+
+/** The next `limit` unseen words, taking at most NEW_PER_GROUP_PER_DAY from any confusable group today. */
+export function pickNewWords(words: WordRow[], cards: CardRow[], settings: Settings, deckOrder: string[], limit: number, now: number): WordRow[] {
+  if (limit <= 0) return [];
+  const groupOf = groupLookup(words);
+  const today = dayKey(now);
+  const perGroup = new Map<string, Set<string>>();
+  for (const c of cards) {
+    const g = groupOf(c.wordId);
+    if (!g || c.viaTriage || dayKey(c.introducedAt) !== today) continue;
+    if (!perGroup.has(g)) perGroup.set(g, new Set());
+    perGroup.get(g)!.add(c.wordId);
+  }
+  const out: WordRow[] = [];
+  for (const w of unseenWords(words, cards, settings, deckOrder)) {
+    if (out.length >= limit) break;
+    if (w.group) {
+      const taken = perGroup.get(w.group) ?? new Set<string>();
+      if (taken.size >= NEW_PER_GROUP_PER_DAY) continue;
+      taken.add(w.id);
+      perGroup.set(w.group, taken);
+    }
+    out.push(w);
+  }
+  return out;
+}
+
 export interface SessionPlan {
   items: StudyItem[];
   dueCount: number;
@@ -234,7 +313,7 @@ export function buildReviewSession({ words, cards, settings, now }: BuildInput, 
   const ok = new Set(studyableWords(words, settings).map((w) => w.id));
   const due = cards
     .filter((c) => ok.has(c.wordId) && dirs.has(c.dir) && c.due <= now)
-    .sort((a, b) => weakness(b, now) - weakness(a, now));
+    .sort((a, b) => priority(b, now) - priority(a, now));
   const items: StudyItem[] = due.slice(0, settings.sessionSize).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
 
   // Directions newly switched on in settings: give already-started words the missing card.
@@ -242,27 +321,31 @@ export function buildReviewSession({ words, cards, settings, now }: BuildInput, 
   items.push(...missing);
   const roomForNew = Math.max(0, settings.sessionSize - items.length);
   const allowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
-  const newWords = unseenWords(words, cards, settings, deckOrder).slice(0, Math.min(allowance, Math.ceil(roomForNew / dirs.size)));
+  const newWords = pickNewWords(words, cards, settings, deckOrder, Math.min(allowance, Math.ceil(roomForNew / dirs.size)), now);
   const newItems: StudyItem[] = [];
   for (const w of newWords) for (const d of activeDirections(settings)) newItems.push({ wordId: w.id, dir: d, isNew: true });
-  // Show all recognition cards of the new words before the recall/listening ones.
-  newItems.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir));
+  // All recognition cards of the new words before the recall/listening ones; within that, a
+  // daily shuffle rather than deck order.
+  newItems.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir) || dailyJitter(a.wordId, now) - dailyJitter(b.wordId, now));
 
-  return { items: spreadSiblings([...items, ...newItems]), dueCount: due.length, newCount: newWords.length };
+  return { items: spreadSiblings([...items, ...newItems], SIBLING_GAP, groupLookup(words)), dueCount: due.length, newCount: newWords.length };
 }
 
 /** Practise the weakest started cards regardless of due date. */
 export function buildWeakSession({ words, cards, settings, now }: BuildInput): StudyItem[] {
   const dirs = new Set(activeDirections(settings));
   const ok = new Set(studyableWords(words, settings).map((w) => w.id));
+  const groupOf = groupLookup(words);
   return spreadSiblings(
     cards
       .filter((c) => ok.has(c.wordId) && dirs.has(c.dir) && c.fsrs.state !== State.New)
-      .map((c) => ({ c, w: weakness(c, now) }))
+      .map((c) => ({ c, w: weakness(c, now), p: priority(c, now) }))
       .filter(({ w }) => w > 0.25)
-      .sort((a, b) => b.w - a.w)
+      .sort((a, b) => b.p - a.p)
       .slice(0, settings.sessionSize)
       .map(({ c }) => ({ wordId: c.wordId, dir: c.dir, isNew: false })),
+    SIBLING_GAP,
+    groupOf,
   );
 }
 

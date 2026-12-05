@@ -5,9 +5,9 @@
   "order": 80,
   "words": [
     {"id":"shopping-001","jp":"{店|みせ}","en":["shop","store"]},
-    {"id":"shopping-002","jp":"これ","en":["this"]},
-    {"id":"shopping-003","jp":"それ","en":["that"]},
-    {"id":"shopping-004","jp":"あれ","en":["that over there"]},
+    {"id":"shopping-002","jp":"これ","en":["this"],"group":"this-that"},
+    {"id":"shopping-003","jp":"それ","en":["that"],"group":"this-that"},
+    {"id":"shopping-004","jp":"あれ","en":["that over there"],"group":"this-that"},
     {"id":"shopping-005","jp":"いくらですか","en":["how much is it?"]},
     {"id":"shopping-006","jp":"{袋|ふくろ}","en":["bag"]},
     {"id":"shopping-007","jp":"レシート","en":["receipt"]},

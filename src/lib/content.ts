@@ -60,6 +60,7 @@ export async function syncBuiltinContent(
           alt: w.alt,
           note: w.note,
           tags: w.tags,
+          group: w.group,
           deck: deck.id,
           source: 'builtin',
           retired: 0,
@@ -82,6 +83,6 @@ export async function syncBuiltinContent(
 }
 
 function contentChanged(a: WordRow, b: WordRow): boolean {
-  const pick = (w: WordRow) => JSON.stringify([w.jp, w.en, w.alt, w.note, w.tags, w.deck, w.retired]);
+  const pick = (w: WordRow) => JSON.stringify([w.jp, w.en, w.alt, w.note, w.tags, w.group, w.deck, w.retired]);
   return pick(a) !== pick(b);
 }

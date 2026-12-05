@@ -5,15 +5,15 @@
   "order": 100,
   "words": [
     {"id":"emergency-001","jp":"{助|たす}けて","en":["help!"]},
-    {"id":"emergency-002","jp":"{病院|びょういん}","en":["hospital"]},
-    {"id":"emergency-003","jp":"{薬|くすり}","en":["medicine"]},
-    {"id":"emergency-004","jp":"{薬局|やっきょく}","en":["pharmacy"]},
-    {"id":"emergency-005","jp":"{医者|いしゃ}","en":["doctor"]},
+    {"id":"emergency-002","jp":"{病院|びょういん}","en":["hospital"],"group":"medicine"},
+    {"id":"emergency-003","jp":"{薬|くすり}","en":["medicine"],"group":"medicine"},
+    {"id":"emergency-004","jp":"{薬局|やっきょく}","en":["pharmacy"],"group":"medicine"},
+    {"id":"emergency-005","jp":"{医者|いしゃ}","en":["doctor"],"group":"medicine"},
     {"id":"emergency-006","jp":"{救急車|きゅうきゅうしゃ}","en":["ambulance"]},
     {"id":"emergency-007","jp":"{警察|けいさつ}","en":["police"]},
-    {"id":"emergency-008","jp":"{痛|いた}い","en":["it hurts","painful"]},
-    {"id":"emergency-009","jp":"{頭|あたま}が{痛|いた}いです","en":["I have a headache"]},
-    {"id":"emergency-010","jp":"お{腹|なか}が{痛|いた}いです","en":["I have a stomachache"]},
+    {"id":"emergency-008","jp":"{痛|いた}い","en":["it hurts","painful"],"group":"pain"},
+    {"id":"emergency-009","jp":"{頭|あたま}が{痛|いた}いです","en":["I have a headache"],"group":"pain"},
+    {"id":"emergency-010","jp":"お{腹|なか}が{痛|いた}いです","en":["I have a stomachache"],"group":"pain"},
     {"id":"emergency-011","jp":"{熱|ねつ}","en":["fever"]},
     {"id":"emergency-012","jp":"{気分|きぶん}が{悪|わる}いです","en":["I feel sick","I feel unwell"]},
     {"id":"emergency-013","jp":"{財布|さいふ}をなくしました","en":["I lost my wallet"]},
@@ -24,9 +24,9 @@
     {"id":"emergency-018","jp":"{火事|かじ}","en":["fire"]},
     {"id":"emergency-019","jp":"アレルギー","en":["allergy"]},
     {"id":"emergency-020","jp":"{道|みち}に{迷|まよ}いました","en":["I'm lost"]},
-    {"id":"emergency-021","jp":"{怪我|けが}","en":["injury","wound"]},
-    {"id":"emergency-022","jp":"{骨折|こっせつ}","en":["broken bone","fracture"]},
-    {"id":"emergency-023","jp":"{捻挫|ねんざ}","en":["sprain"]},
-    {"id":"emergency-024","jp":"{膝|ひざ}が{痛|いた}いです","en":["my knee hurts"]}
+    {"id":"emergency-021","jp":"{怪我|けが}","en":["injury","wound"],"group":"injuries"},
+    {"id":"emergency-022","jp":"{骨折|こっせつ}","en":["broken bone","fracture"],"group":"injuries"},
+    {"id":"emergency-023","jp":"{捻挫|ねんざ}","en":["sprain"],"group":"injuries"},
+    {"id":"emergency-024","jp":"{膝|ひざ}が{痛|いた}いです","en":["my knee hurts"],"group":"pain"}
   ]
 }

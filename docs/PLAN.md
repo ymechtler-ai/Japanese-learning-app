@@ -30,6 +30,15 @@ yet or keeps getting wrong, not to words already known.
   - Session = due cards sorted by *weakness* (forgetting probability + times forgotten +
     wrong last time), then new words within the daily allowance.
   - Missed cards come back again later in the same session (up to 3 times).
+  - Ties are broken by a stable daily shuffle, never deck order.
+  - A word's two directions are kept 4+ cards apart (Japanese → English first).
+  - **Confusable groups** (`group` in deck JSON): members are kept 3+ cards apart, at most 2
+    are introduced per day, and they're listed under "Compare" after answering.
+  - **Hesitation (flip cards only):** time to "Show answer" is compared with your own median
+    for that direction. A correct answer that took 2× your usual time (and 3+ s more) marks
+    the card slow, which raises its priority and puts it in the weak-words drill. It never
+    changes the grade you chose or the schedule. Over 60 s counts as a distraction and is
+    ignored. Typed answers aren't timed.
   - **Drill weak words:** practise the weakest cards even when they aren't due.
   - **Trip mode:** before the trip date, intervals are capped at half the days left, so every
     known word gets re-checked before departure.

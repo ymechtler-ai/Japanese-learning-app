@@ -206,3 +206,9 @@ rt { font-size: 0.5em; color: var(--accent); font-weight: 500; }
 .tabbar button.on { color: var(--accent); font-weight: 700; }
 .tab-icon { font-size: 1.3rem; font-family: var(--jp); }
 .update-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--accent-soft); font-size: 0.9rem; }
+
+/* Compare (confusable group) */
+.related { align-self: stretch; border-top: 1px dashed var(--line); padding-top: 8px; text-align: left; }
+.related ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.related li { display: flex; align-items: baseline; gap: 6px; }
+.related .jp { font-size: 1.15rem; line-height: 1.9; }

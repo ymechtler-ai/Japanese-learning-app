@@ -26,6 +26,11 @@ Progress lives only on the phone (IndexedDB). Every change must keep it valid.
 - `en` is a list of accepted meanings. The first ones are shown as the prompt. Add common
   alternatives, because typed answers are checked against all of them. Use `alt` for extra
   accepted Japanese answers (alternative readings).
+- `group` (optional) marks words that are easy to mix up when learned together: ここ/そこ/あそこ,
+  右/左, weekdays, 暑い/熱い, opposites, synonyms. Members of the same group are kept apart in
+  sessions, at most 2 are introduced per day, and they're shown side by side ("Compare") after
+  answering. Group ids are free-form lowercase and can span decks. A group needs 2+ members.
+  Tag new words that clearly belong to an existing group, or start a new group when adding a set.
 - A new deck is a new JSON file with a unique `id` and an `order` value.
 - Run `npm test` after content edits: `src/test/content.test.ts` checks ids and furigana.
 - On start-up the app runs `syncBuiltinContent()` (`src/lib/content.ts`), which applies these

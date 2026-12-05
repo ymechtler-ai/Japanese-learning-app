@@ -17,7 +17,7 @@
     {"id":"restaurant-011","jp":"{持|も}ち{帰|かえ}り","en":["takeaway","to go"]},
     {"id":"restaurant-012","jp":"{店内|てんない}","en":["eat in","inside the shop"]},
     {"id":"restaurant-013","jp":"{箸|はし}","en":["chopsticks"]},
-    {"id":"restaurant-014","jp":"お{手洗|てあら}い","en":["restroom","bathroom"]},
+    {"id":"restaurant-014","jp":"お{手洗|てあら}い","en":["restroom","bathroom"],"group":"toilet"},
     {"id":"restaurant-015","jp":"ベジタリアン","en":["vegetarian"]},
     {"id":"restaurant-016","jp":"{肉|にく}は{食|た}べられません","en":["I can't eat meat"]},
     {"id":"restaurant-017","jp":"アレルギーがあります","en":["I have an allergy"]},

@@ -32,7 +32,7 @@ describe('content updates keep progress', () => {
     // v2 of the content: fixes a meaning, removes a word, adds new ones, adds a new deck
     const v2: DeckDef[] = [
       { id: 'food', name: 'Food & Drink', icon: '🍜', order: 1, words: [
-        { id: 'food-001', jp: 'お{水|みず}', en: ['water', 'cold water'] },
+        { id: 'food-001', jp: 'お{水|みず}', en: ['water', 'cold water'], group: 'drinks' },
         { id: 'food-003', jp: '{魚|さかな}', en: ['fish'] },
       ] },
       { id: 'transport', name: 'Transport', icon: '🚄', order: 2, words: [{ id: 'transport-001', jp: '{駅|えき}', en: ['station'] }] },
@@ -44,6 +44,7 @@ describe('content updates keep progress', () => {
     expect(w1.jp).toBe('お{水|みず}');
     expect(w1.en).toEqual(['water', 'cold water']);
     expect(w1.myNote).toBe('mizu!');
+    expect(w1.group).toBe('drinks');
     expect(w1.addedAt).toBe(1000);
 
     const w2 = (await d.words.get('food-002'))!;

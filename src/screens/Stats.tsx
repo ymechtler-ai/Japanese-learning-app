@@ -43,7 +43,7 @@ export function Stats() {
   const struggling = useMemo(() => {
     const score = new Map<string, number>();
     for (const c of cards) {
-      const s = c.fsrs.lapses * 2 + (c.lastCorrect === 0 ? 3 : 0);
+      const s = c.fsrs.lapses * 2 + (c.lastCorrect === 0 ? 3 : 0) + (c.slow ? 1 : 0);
       if (s > 0) score.set(c.wordId, (score.get(c.wordId) ?? 0) + s);
     }
     return [...score.entries()]

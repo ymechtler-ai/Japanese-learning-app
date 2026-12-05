@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isRomaji } from 'wanakana';
+import { Related } from '../components/Related';
 import { Ruby } from '../components/Ruby';
 import { checkEn, checkJp, kanaPreview } from '../lib/answer';
 import { hasKanji, toPlain, toReading } from '../lib/furigana';
 import { speak } from '../lib/speech';
 import { Rating, reinsertPosition, type Grade } from '../lib/srs';
 import { recordAnswer } from '../lib/study';
+import { db } from '../lib/db';
+import { DEFAULT_THINK_MS, hesitation, thinkBaseline, type Baseline } from '../lib/hesitation';
 import type { StudyItem } from '../lib/srs';
 import type { WordRow } from '../lib/types';
 import { useApp } from '../state';
@@ -24,6 +27,8 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   const [typed, setTyped] = useState('');
   const [result, setResult] = useState<boolean | null>(null);
   const [started, setStarted] = useState(() => Date.now());
+  const [thinkMs, setThinkMs] = useState<number | null>(null);
+  const [baseline, setBaseline] = useState<Baseline>(DEFAULT_THINK_MS);
   const [tally, setTally] = useState({ right: 0, wrong: 0 });
   const [missed, setMissed] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -32,6 +37,10 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   const item = queue[pos];
   const word = item ? wordsById.get(item.wordId) : undefined;
   const mode = item ? settings.answerMode[item.dir] : 'self';
+
+  useEffect(() => {
+    db.logs.where('at').above(Date.now() - 60 * 86_400_000).toArray().then((logs) => setBaseline(thinkBaseline(logs)));
+  }, []);
 
   useEffect(() => {
     if (!item || !word) return;
@@ -50,6 +59,14 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   }
   if (!word) return null;
 
+  function reveal() {
+    setThinkMs(Date.now() - started);
+    setPhase('answer');
+  }
+
+  // Flip cards only: a long hesitation before "Show answer" (never changes the grade you pick).
+  const hes = item && mode === 'self' && phase === 'answer' && thinkMs !== null ? hesitation(thinkMs, baseline[item.dir]) : undefined;
+
   function submitTyped() {
     if (!word || !item) return;
     const ok =
@@ -57,13 +74,22 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
         ? checkJp(typed, [toReading(word.jp), toPlain(word.jp), ...(word.alt ?? [])])
         : checkEn(typed, word.en);
     setResult(ok);
-    setPhase('answer');
+    reveal();
   }
 
   async function grade(g: Grade, countedCorrect = g !== Rating.Again) {
     if (!item || !word || busy) return;
     setBusy(true);
-    await recordAnswer({ wordId: item.wordId, dir: item.dir, grade: g, ms: Date.now() - started, mode: mode === 'type' ? 'typed' : 'self', settings });
+    await recordAnswer({
+      wordId: item.wordId,
+      dir: item.dir,
+      grade: g,
+      ms: Date.now() - started,
+      thinkMs: thinkMs ?? undefined,
+      hesitation: hes,
+      mode: mode === 'type' ? 'typed' : 'self',
+      settings,
+    });
     setTally((t) => ({ right: t.right + (countedCorrect ? 1 : 0), wrong: t.wrong + (countedCorrect ? 0 : 1) }));
     if (!countedCorrect) {
       if (!missed.includes(word.id)) setMissed((m) => [...m, word.id]);
@@ -79,6 +105,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
     setPhase('question');
     setTyped('');
     setResult(null);
+    setThinkMs(null);
     setStarted(Date.now());
     setBusy(false);
   }
@@ -124,14 +151,14 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
           />
           {romajiPreview && <div className="muted small" lang="ja">→ {romajiPreview}</div>}
           <div className="row">
-            <button type="button" className="btn ghost" onClick={() => { setResult(false); setPhase('answer'); }}>I don't know</button>
+            <button type="button" className="btn ghost" onClick={() => { setResult(false); reveal(); }}>I don't know</button>
             <button type="submit" className="btn primary" disabled={!typed.trim()}>Check</button>
           </div>
         </form>
       )}
 
       {phase === 'question' && mode === 'self' && (
-        <button className="btn primary wide" onClick={() => setPhase('answer')}>Show answer</button>
+        <button className="btn primary wide" onClick={reveal}>Show answer</button>
       )}
 
       {phase === 'answer' && mode === 'type' && (
@@ -162,6 +189,9 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
             <button className="btn grade good" onClick={() => grade(Rating.Good)}>Got it</button>
             <button className="btn grade easy" onClick={() => grade(Rating.Easy)}>Easy</button>
           </div>
+          {hes === 'slow' && (
+            <p className="muted small center">⏱ That took a while. If you got it, grade it as usual: it'll still get a little extra practice.</p>
+          )}
         </div>
       )}
     </div>
@@ -211,6 +241,7 @@ function Answer({ word, dir }: { word: WordRow; dir: StudyItem['dir'] }) {
       {word.alt?.length ? <div className="muted small" lang="ja">Also: {word.alt.join('、')}</div> : null}
       {word.note && <div className="note">💡 {word.note}</div>}
       {word.myNote && <div className="note mine">📝 {word.myNote}</div>}
+      <Related word={word} />
       <button className="icon-btn speak" onClick={() => speak(reading, settings.speechRate)} aria-label="Play audio">🔊</button>
     </div>
   );

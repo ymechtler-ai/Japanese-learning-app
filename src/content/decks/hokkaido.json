@@ -20,10 +20,10 @@
     {"id":"hokkaido-014","jp":"スープカレー","en":["soup curry"]},
     {"id":"hokkaido-015","jp":"ジンギスカン","en":["Genghis Khan (grilled lamb)","grilled lamb"]},
     {"id":"hokkaido-016","jp":"{海鮮丼|かいせんどん}","en":["seafood rice bowl","seafood bowl"]},
-    {"id":"hokkaido-017","jp":"カニ","en":["crab"]},
-    {"id":"hokkaido-018","jp":"ウニ","en":["sea urchin","uni"]},
-    {"id":"hokkaido-019","jp":"イクラ","en":["salmon roe","ikura"],"note":"Usually written in katakana on menus. Don't confuse with いくら (how much?)."},
-    {"id":"hokkaido-020","jp":"ホタテ","en":["scallop"]},
+    {"id":"hokkaido-017","jp":"カニ","en":["crab"],"group":"seafood"},
+    {"id":"hokkaido-018","jp":"ウニ","en":["sea urchin","uni"],"group":"seafood"},
+    {"id":"hokkaido-019","jp":"イクラ","en":["salmon roe","ikura"],"note":"Usually written in katakana on menus. Don't confuse with いくら (how much?).","group":"seafood"},
+    {"id":"hokkaido-020","jp":"ホタテ","en":["scallop"],"group":"seafood"},
     {"id":"hokkaido-021","jp":"ソフトクリーム","en":["soft-serve ice cream","soft serve"]}
   ]
 }

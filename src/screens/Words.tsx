@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toHiragana } from 'wanakana';
+import { Related } from '../components/Related';
 import { Ruby } from '../components/Ruby';
 import { Sheet } from '../components/Sheet';
 import { db } from '../lib/db';
@@ -122,6 +123,7 @@ function WordDetail({ id, onClose }: { id: string; onClose: () => void }) {
         {w.note && <div className="note">💡 {w.note}</div>}
         <button className="icon-btn" onClick={() => speak(toReading(w.jp), settings.speechRate)} aria-label="Play audio">🔊</button>
         <div className="muted small">{deck?.icon} {deck?.name}{w.source === 'user' ? ' · added by you' : ''}</div>
+        <Related word={w} />
       </div>
 
       <h3>Progress</h3>

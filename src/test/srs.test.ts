@@ -103,3 +103,37 @@ describe('spacing helpers', () => {
     expect(reinsertPosition(['a', 'b'].map((w) => it_(w)), 0, 'a')).toBe(2);
   });
 });
+
+describe('confusable groups', () => {
+  const now2 = new Date('2026-12-12T12:00:00').getTime();
+  const gw = (id: string, group?: string): WordRow => ({ ...word(id, 'directions'), group });
+  // ここ/そこ/あそこ/どこ + 12 unrelated words, all sorted "shaky" together so they tie
+  const words = [gw('d-009', 'here'), gw('d-010', 'here'), gw('d-011', 'here'), gw('d-001', 'here'), ...'abcdefghijkl'.split('').map((x) => gw(`x-${x}`))];
+  const s1: Settings = { ...settings, newPerDay: 0 };
+  const cards = words.map((w) => applyRating(newCardRow(w.id, 'recognition', now2 - 3 * DAY, true), Rating.Hard, s1, now2 - 3 * DAY));
+
+  it('keeps group members at least 3 cards apart', () => {
+    const items = buildReviewSession({ words, cards, settings: s1, now: now2 }, ['directions']).items;
+    expect(items).toHaveLength(16);
+    const pos = items.map((it, i) => (it.wordId.startsWith('d-') ? i : -1)).filter((i) => i >= 0);
+    for (let i = 1; i < pos.length; i++) expect(pos[i] - pos[i - 1], `positions ${pos}`).toBeGreaterThan(3);
+  });
+
+  it('does not review tied cards in deck order', () => {
+    const ids = buildReviewSession({ words, cards, settings: s1, now: now2 }, ['directions']).items.map((i) => i.wordId);
+    expect(ids).not.toEqual([...ids].sort());
+  });
+
+  it('introduces at most 2 new words per group per day', () => {
+    const s2: Settings = { ...settings, newPerDay: 10 };
+    const plan = buildReviewSession({ words, cards: [], settings: s2, now: now2 }, ['directions']);
+    expect(plan.items.filter((i) => i.wordId.startsWith('d-'))).toHaveLength(2);
+    expect(plan.newCount).toBe(10); // the other slots go to words outside the group
+    // later the same day, the group is full; tomorrow two more come in
+    const introduced = plan.items.map((i) => newCardRow(i.wordId, i.dir, now2));
+    const later = buildReviewSession({ words, cards: introduced, settings: s2, now: now2 + 3_600_000 }, ['directions']);
+    expect(later.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(0);
+    const tomorrow = buildReviewSession({ words, cards: introduced, settings: s2, now: now2 + DAY }, ['directions']);
+    expect(tomorrow.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(2);
+  });
+});

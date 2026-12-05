@@ -9,6 +9,10 @@ export async function recordAnswer(opts: {
   dir: Direction;
   grade: Grade;
   ms: number;
+  /** Time to "Show answer"/"Check". */
+  thinkMs?: number;
+  /** Flip cards only: whether that was a long hesitation for you (null = unknown, keep as is). */
+  hesitation?: 'slow' | 'normal' | null;
   mode: ReviewLogRow['mode'];
   settings: Settings;
   now?: number;
@@ -18,6 +22,7 @@ export async function recordAnswer(opts: {
     const id = cardId(opts.wordId, opts.dir);
     const existing = (await db.cards.get(id)) ?? newCardRow(opts.wordId, opts.dir, now);
     const updated = applyRating(existing, opts.grade, opts.settings, now);
+    if (opts.grade !== Rating.Again && opts.hesitation) updated.slow = opts.hesitation === 'slow' ? 1 : 0;
     await db.cards.put(updated);
     await db.logs.add({
       cardId: id,
@@ -26,6 +31,7 @@ export async function recordAnswer(opts: {
       rating: opts.grade,
       correct: opts.grade === Rating.Again ? 0 : 1,
       ms: opts.ms,
+      thinkMs: opts.thinkMs,
       at: now,
       mode: opts.mode,
     });
