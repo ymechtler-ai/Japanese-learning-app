@@ -45,6 +45,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     })();
   }, [refresh]);
 
+  // Coming back to the app (e.g. the next morning): reload so due counts are current.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [refresh]);
+
   const updateSettings = useCallback(
     async (patch: Partial<Settings>) => {
       const next = { ...(await getSettings()), ...patch };

@@ -1,23 +1,29 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { buildReviewSession, buildWeakSession, countIntroducedToday, dayKey, daysUntil, type StudyItem } from '../lib/srs';
 import { useApp } from '../state';
 import type { Tab } from '../App';
 
 export function Home({ start, go }: { start: (items: StudyItem[], title: string) => void; go: (t: Tab) => void }) {
   const { words, cards, settings, deckOrder, cardsByWord } = useApp();
-  const now = Date.now();
-  const plan = useMemo(() => buildReviewSession({ words, cards, settings, now }, deckOrder), [words, cards, settings, deckOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Re-check once a minute so cards coming due (e.g. learning steps) show up without reopening.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => setNow(Date.now()), [cards]);
+  const plan = useMemo(() => buildReviewSession({ words, cards, settings, now }, deckOrder), [words, cards, settings, deckOrder, now]);
   const extra = useMemo(
     () => buildReviewSession({ words, cards, settings: { ...settings, newPerDay: countIntroducedToday(cards, now) + Math.max(5, Math.floor(settings.sessionSize / 2)) }, now: now }, deckOrder),
-    [words, cards, settings, deckOrder], // eslint-disable-line react-hooks/exhaustive-deps
+    [words, cards, settings, deckOrder, now],
   );
-  const weak = useMemo(() => buildWeakSession({ words, cards, settings, now }), [words, cards, settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const weak = useMemo(() => buildWeakSession({ words, cards, settings, now }), [words, cards, settings, now]);
   const left = daysUntil(settings.tripDate, now);
   const started = cardsByWord.size;
   const reviewedToday = useMemo(() => {
     const today = dayKey(now);
     return cards.filter((c) => c.fsrs.last_review && dayKey(new Date(c.fsrs.last_review).getTime()) === today).length;
-  }, [cards]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cards, now]);
   const active = words.filter((w) => !w.retired).length;
 
   return (
@@ -36,7 +42,7 @@ export function Home({ start, go }: { start: (items: StudyItem[], title: string)
       <div className="card">
         <div className="stat-grid">
           <div className="stat"><b>{plan.dueCount}</b><span>due now</span></div>
-          <div className="stat"><b>{plan.newCount}</b><span>new today</span></div>
+          <div className="stat"><b>{plan.newCount}</b><span>new words</span></div>
           <div className="stat"><b>{reviewedToday}</b><span>studied today</span></div>
         </div>
         {plan.items.length > 0 ? (

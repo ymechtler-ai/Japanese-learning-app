@@ -1,4 +1,6 @@
 import { toHiragana, toKatakana, toRomaji } from 'wanakana';
+import { toPlain, toReading } from './furigana';
+import type { WordRow } from './types';
 
 const JP_STRIP = /[\s　、。，．,.!！?？・〜～「」『』（）()]/g;
 
@@ -107,4 +109,21 @@ export function kanaPreview(typed: string, expectedReading: string): string {
       return useKatakana ? kata[i] : h;
     })
     .join('');
+}
+
+/** Every Japanese answer accepted for a word: reading, written form, alternatives. */
+export function acceptedJp(w: Pick<WordRow, 'jp' | 'alt'>): string[] {
+  return [toReading(w.jp), toPlain(w.jp), ...(w.alt ?? [])];
+}
+
+/**
+ * English → Japanese: the typed answer is a different word that shares a meaning with this
+ * one (e.g. 朝ご飯 for 朝食 "breakfast"). That's not wrong, just not the word being asked
+ * for, so the learner is told and can try again.
+ */
+export function synonymTyped(typed: string, word: WordRow, words: WordRow[]): WordRow | undefined {
+  const forms = new Set(englishForms(word.en));
+  return words.find(
+    (w) => w.id !== word.id && !w.retired && checkJp(typed, acceptedJp(w)) && englishForms(w.en).some((f) => forms.has(f)),
+  );
 }

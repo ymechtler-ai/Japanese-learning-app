@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isRomaji } from 'wanakana';
 import { Related } from '../components/Related';
 import { Ruby } from '../components/Ruby';
-import { checkEn, checkJp, kanaPreview } from '../lib/answer';
-import { hasKanji, toPlain, toReading } from '../lib/furigana';
+import { acceptedJp, checkEn, checkJp, kanaPreview, synonymTyped } from '../lib/answer';
+import { hasKanji, toReading } from '../lib/furigana';
 import { speak } from '../lib/speech';
 import { Rating, reinsertPosition, type Grade } from '../lib/srs';
 import { recordAnswer } from '../lib/study';
@@ -20,7 +20,7 @@ interface QueueItem extends StudyItem {
 const MAX_RETRIES = 3;
 
 export function Review({ items, title, onExit }: { items: StudyItem[]; title: string; onExit: () => void }) {
-  const { wordsById, settings, refresh } = useApp();
+  const { wordsById, words, settings, refresh } = useApp();
   const [queue, setQueue] = useState<QueueItem[]>(() => items.map((i) => ({ ...i, attempt: 0 })));
   const [pos, setPos] = useState(0);
   const [phase, setPhase] = useState<'question' | 'answer'>('question');
@@ -32,6 +32,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   const [tally, setTally] = useState({ right: 0, wrong: 0 });
   const [missed, setMissed] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [synonym, setSynonym] = useState<WordRow | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const item = queue[pos];
@@ -69,10 +70,14 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
 
   function submitTyped() {
     if (!word || !item) return;
-    const ok =
-      item.dir === 'recall'
-        ? checkJp(typed, [toReading(word.jp), toPlain(word.jp), ...(word.alt ?? [])])
-        : checkEn(typed, word.en);
+    const ok = item.dir === 'recall' ? checkJp(typed, acceptedJp(word)) : checkEn(typed, word.en);
+    if (!ok && item.dir === 'recall') {
+      const other = synonymTyped(typed, word, words);
+      if (other) {
+        setSynonym(other);
+        return;
+      }
+    }
     setResult(ok);
     reveal();
   }
@@ -93,7 +98,10 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
     setTally((t) => ({ right: t.right + (countedCorrect ? 1 : 0), wrong: t.wrong + (countedCorrect ? 0 : 1) }));
     if (!countedCorrect) {
       if (!missed.includes(word.id)) setMissed((m) => [...m, word.id]);
-      if (item.attempt < MAX_RETRIES) {
+      // Retry later in this session, but only if other cards come first: a retry straight after
+      // seeing the answer tests nothing. Otherwise it stays due for the next session and the drill.
+      const othersLeft = queue.slice(pos + 1).filter((q) => q.wordId !== item.wordId).length;
+      if (item.attempt < MAX_RETRIES && othersLeft >= 2) {
         setQueue((q) => {
           const next = [...q];
           next.splice(reinsertPosition(next, pos, item.wordId), 0, { ...item, attempt: item.attempt + 1, isNew: false });
@@ -105,6 +113,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
     setPhase('question');
     setTyped('');
     setResult(null);
+    setSynonym(null);
     setThinkMs(null);
     setStarted(Date.now());
     setBusy(false);
@@ -130,7 +139,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
           <span className="pill">{dirLabel(item.dir)}</span>
         </div>
 
-        <Prompt word={word} dir={item.dir} reveal={phase === 'answer'} />
+        <Prompt key={`${pos}-${word.id}`} word={word} dir={item.dir} reveal={phase === 'answer'} />
 
         {phase === 'answer' && <Answer word={word} dir={item.dir} />}
       </div>
@@ -140,7 +149,10 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
           <input
             ref={inputRef}
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              setSynonym(null);
+            }}
             placeholder={item.dir === 'recall' ? 'Type in Japanese (kana or romaji)' : 'Type the meaning in English'}
             lang={item.dir === 'recall' ? 'ja' : 'en'}
             autoComplete="off"
@@ -150,6 +162,11 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
             enterKeyHint="done"
           />
           {romajiPreview && <div className="muted small" lang="ja">→ {romajiPreview}</div>}
+          {synonym && (
+            <div className="hint small">
+              <Ruby jp={synonym.jp} mode="always" /> also means “{synonym.en[0]}”, but this card is a different word. Try again.
+            </div>
+          )}
           <div className="row">
             <button type="button" className="btn ghost" onClick={() => { setResult(false); reveal(); }}>I don't know</button>
             <button type="submit" className="btn primary" disabled={!typed.trim()}>Check</button>

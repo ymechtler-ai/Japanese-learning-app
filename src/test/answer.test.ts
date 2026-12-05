@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { checkEn, checkJp, kanaPreview } from '../lib/answer';
+import { checkEn, checkJp, kanaPreview, synonymTyped } from '../lib/answer';
+import type { WordRow } from '../lib/types';
 
 describe('Japanese answers', () => {
   it('accepts kana, kanji, katakana and romaji', () => {
@@ -59,5 +60,18 @@ describe('romaji preview', () => {
   });
   it('continues in the main script when the answer is longer than expected', () => {
     expect(kanaPreview('doresuga', 'ドレス')).toBe('ドレスガ');
+  });
+});
+
+describe('typing a synonym', () => {
+  const w = (id: string, jp: string, en: string[]): WordRow => ({ id, jp, en, deck: 'x', source: 'builtin', retired: 0, addedAt: 0 });
+  const words = [w('a', '{朝食|ちょうしょく}', ['breakfast (formal)']), w('b', '{朝|あさ}ご{飯|はん}', ['breakfast']), w('c', '{水|みず}', ['water'])];
+  it('recognises another word with the same meaning', () => {
+    expect(synonymTyped('asagohan', words[0], words)?.id).toBe('b');
+    expect(synonymTyped('朝ご飯', words[0], words)?.id).toBe('b');
+  });
+  it('ignores unrelated words and wrong answers', () => {
+    expect(synonymTyped('mizu', words[0], words)).toBeUndefined();
+    expect(synonymTyped('zzz', words[0], words)).toBeUndefined();
   });
 });

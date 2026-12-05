@@ -27,7 +27,17 @@ export default function App() {
   const [needRefresh, setNeedRefresh] = useState(false);
 
   useEffect(() => {
-    updateSW = registerSW({ onNeedRefresh: () => setNeedRefresh(true) });
+    updateSW = registerSW({
+      onNeedRefresh: () => setNeedRefresh(true),
+      // An installed app can stay open for days: check for a new version hourly and on reopening.
+      onRegisteredSW: (_url, reg) => {
+        if (!reg) return;
+        setInterval(() => reg.update().catch(() => {}), 3_600_000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+      },
+    });
   }, []);
 
   return (

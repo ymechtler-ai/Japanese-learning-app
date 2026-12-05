@@ -294,7 +294,8 @@ function BulkAdd({ onClose, defaultDeck }: { onClose: () => void; defaultDeck?: 
     <Sheet title="Bulk add" onClose={onClose}>
       <p className="muted small">
         One word per line: <code>Japanese | reading | meaning; meaning | tags</code>. You can also paste straight from a
-        spreadsheet (tab-separated columns in the same order). The reading can be left empty for kana-only words.
+        spreadsheet (columns in the same order). Kana-only words can be just <code>Japanese | English</code>. Readings
+        can be hiragana or romaji.
       </p>
       <textarea
         lang="ja"

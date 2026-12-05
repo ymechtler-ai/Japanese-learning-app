@@ -41,9 +41,9 @@ export async function recordAnswer(opts: {
 export type TriageChoice = 'know' | 'shaky' | 'new';
 
 /**
- * Quick sort of a not-yet-studied word.
- * know  -> cards start out with a long interval (checked again in about a week or two)
- * shaky -> cards start out due soon
+ * Quick sort of a not-yet-studied word. Scheduled in days (no minutes-long learning steps):
+ * know  -> every direction rated Easy: first check in about a week (sooner near the trip)
+ * shaky -> Japanese → English rated Good, other directions Hard: back in a day or two
  * new   -> left for normal new-word study
  */
 export async function triageWord(wordId: string, choice: TriageChoice, settings: Settings, now = Date.now()) {
@@ -51,9 +51,8 @@ export async function triageWord(wordId: string, choice: TriageChoice, settings:
     await db.words.update(wordId, { triaged: 1 });
     if (choice === 'new') return;
     for (const dir of DIRECTIONS.filter((d) => settings.directions[d])) {
-      const grade: Grade =
-        choice === 'know' ? (dir === 'recognition' ? Rating.Easy : Rating.Good) : dir === 'recognition' ? Rating.Good : Rating.Hard;
-      const row = applyRating(newCardRow(wordId, dir, now, true), grade, settings, now);
+      const grade: Grade = choice === 'know' ? Rating.Easy : dir === 'recognition' ? Rating.Good : Rating.Hard;
+      const row = applyRating(newCardRow(wordId, dir, now, true), grade, settings, now, false);
       await db.cards.put(row);
       await db.logs.add({ cardId: row.id, wordId, dir, rating: grade, correct: 1, ms: 0, at: now, mode: 'triage' });
     }

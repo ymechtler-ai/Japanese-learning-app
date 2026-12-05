@@ -74,6 +74,7 @@ export function Settings() {
               <input
                 type="checkbox"
                 checked={settings.directions[d]}
+                disabled={settings.directions[d] && DIRECTIONS.filter((x) => settings.directions[x]).length === 1}
                 onChange={(e) => set('directions', { ...settings.directions, [d]: e.target.checked })}
               />
               {DIRECTION_LABEL[d]}

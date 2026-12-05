@@ -106,7 +106,7 @@ function Triage({ deck, onExit }: { deck: string; onExit: () => void }) {
         <h1>Sorted ✅</h1>
         <div className="card">
           <p>{sorted.know} know it · {sorted.shaky} shaky · {sorted.new} new</p>
-          <p className="muted small">“Know it” words come back for a quick check in a week or two. Shaky ones come back in a day or two. New ones are introduced in your daily reviews.</p>
+          <p className="muted small">“Know it” words come back for a quick check in about a week. Shaky ones come back in a day or two. New ones are introduced in your daily reviews.</p>
         </div>
         <button className="btn primary wide" onClick={exit}>Done</button>
       </div>

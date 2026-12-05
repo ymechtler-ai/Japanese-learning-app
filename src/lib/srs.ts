@@ -29,12 +29,14 @@ export function maxIntervalFor(settings: Settings, now = Date.now()): number {
   return Math.max(1, Math.ceil(left / 2));
 }
 
-export function makeScheduler(settings: Settings, now = Date.now()) {
+/** shortTerm = false skips the minutes-long learning steps and schedules in days straight away. */
+export function makeScheduler(settings: Settings, now = Date.now(), shortTerm = true) {
   return fsrs(
     generatorParameters({
       request_retention: settings.retention,
       maximum_interval: maxIntervalFor(settings, now),
       enable_fuzz: true,
+      enable_short_term: shortTerm,
     }),
   );
 }
@@ -48,8 +50,8 @@ export function newCardRow(wordId: string, dir: Direction, now: number, viaTriag
   return { id: cardId(wordId, dir), wordId, dir, fsrs: c, due: c.due.getTime(), introducedAt: now, viaTriage: viaTriage ? 1 : 0 };
 }
 
-export function applyRating(row: CardRow, grade: Grade, settings: Settings, now = Date.now()): CardRow {
-  const f = makeScheduler(settings, now);
+export function applyRating(row: CardRow, grade: Grade, settings: Settings, now = Date.now(), shortTerm = true): CardRow {
+  const f = makeScheduler(settings, now, shortTerm);
   const { card } = f.next(reviveCard(row.fsrs), new Date(now), grade);
   // A wrong answer is already the stronger signal, so it clears the slow flag.
   return { ...row, fsrs: card, due: card.due.getTime(), lastCorrect: grade === Rating.Again ? 0 : 1, slow: grade === Rating.Again ? 0 : row.slow };

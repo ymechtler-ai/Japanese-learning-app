@@ -1,0 +1,412 @@
+/**
+ * User acceptance test: drives the built app in an emulated Android phone (Pixel 7) and checks
+ * every key requirement (see docs/PLAN.md), reading the app's IndexedDB to verify scheduling.
+ *
+ *   npm run build && npx vite preview --port 4173 &
+ *   node scripts/uat.cjs [screenshot-dir]
+ *
+ * Needs Playwright with Chromium (pre-installed in Claude Code cloud sessions; elsewhere
+ * `npm i -D playwright && npx playwright install chromium`). Exits non-zero on any failure.
+ */
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const URL = process.env.UAT_URL ?? 'http://localhost:4173/';
+const SHOTS = process.argv[2] ?? require('os').tmpdir();
+const results = [];
+const check = (req, name, ok, detail = '') => results.push({ req, name, ok: !!ok, detail: String(detail) });
+let browser;
+
+async function fresh(opts = {}) {
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], acceptDownloads: true, ...opts });
+  await ctx.addInitScript(() => {
+    window.__spoken = [];
+    const o = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u) => { window.__spoken.push(u.text); try { o(u); } catch {} };
+  });
+  const p = await ctx.newPage();
+  p.__errors = [];
+  p.on('pageerror', (e) => p.__errors.push(e.message));
+  p.on('dialog', (d) => d.accept(p.__promptAnswer ?? undefined));
+  await p.goto(URL);
+  await p.locator('.tabbar').waitFor();
+  return { ctx, p };
+}
+const tab = (p, name) => p.locator('.tabbar').getByText(name).click();
+const db = (p, store) => p.evaluate((s) => new Promise((res) => { const r = indexedDB.open('tango'); r.onsuccess = () => { const q = r.result.transaction(s).objectStore(s).getAll(); q.onsuccess = () => res(q.result); }; }), store);
+const dbPut = (p, store, rows) => p.evaluate(([s, rows]) => new Promise((res) => { const r = indexedDB.open('tango'); r.onsuccess = () => { const t = r.result.transaction(s, 'readwrite'); for (const x of rows) t.objectStore(s).put(x); t.oncomplete = res; }; }), [store, rows]);
+const settingsSet = async (p, patch) => {
+  const kv = await db(p, 'kv'); const cur = kv.find((k) => k.key === 'settings')?.value ?? {};
+  await dbPut(p, 'kv', [{ key: 'settings', value: { ...cur, ...patch } }]);
+  await p.reload(); await p.locator('.tabbar').waitFor();
+};
+const waitCard = (p) => p.locator('button:has-text("Show answer"), input[placeholder^="Type"], h1:has-text("Session done")').first().waitFor();
+const state = async (p) => {
+  await waitCard(p);
+  if (await p.getByText('Session done').isVisible()) return 'done';
+  if (await p.getByRole('button', { name: 'Show answer' }).isVisible()) return 'self';
+  return (await p.getByPlaceholder(/Type in Japanese/).isVisible()) ? 'typeJp' : 'typeEn';
+};
+// answer the current card: self -> grade button; typed -> "I don't know" or given text
+async function answer(p, { grade = 'Got it', text } = {}) {
+  const s = await state(p);
+  if (s === 'done') return 'done';
+  if (s === 'self') { await p.getByRole('button', { name: 'Show answer' }).click(); await p.getByRole('button', { name: grade }).click(); return s; }
+  if (text) { await p.locator('.answer-form input').fill(text); await p.getByRole('button', { name: 'Check' }).click(); }
+  else await p.getByRole('button', { name: "I don't know" }).click();
+  await p.getByRole('button', { name: 'Next' }).click();
+  return s;
+}
+async function finishSession(p, opts) { for (let i = 0; i < 200; i++) if ((await answer(p, opts)) === 'done') break; await p.getByRole('button', { name: 'Done' }).click(); }
+const card = async (p) => (await p.locator('.big-card .prompt').innerText()).replace(/\s+/g, ' ').trim();
+
+(async () => {
+  browser = await chromium.launch();
+
+  // ---------- R1: installable, offline ----------
+  {
+    const { ctx, p } = await fresh();
+    const man = await (await p.request.get(URL + 'manifest.webmanifest')).json();
+    check('R1', 'manifest: standalone, start_url, 192/512/maskable icons', man.display === 'standalone' && man.start_url && man.icons.length === 3 && man.icons.some((i) => i.purpose === 'maskable'), JSON.stringify(man.icons.map((i) => i.src)));
+    for (const i of man.icons) { const r = await p.request.get(URL + i.src); check('R1', `icon served: ${i.src}`, r.ok()); }
+    await p.waitForTimeout(2500); await p.reload(); await p.locator('.tabbar').waitFor();
+    await ctx.setOffline(true);
+    await p.reload();
+    check('R1', 'loads and works offline', await p.locator('.tabbar').waitFor({ timeout: 8000 }).then(() => true).catch(() => false));
+    await tab(p, 'Words');
+    check('R1', 'offline: word list available', (await p.locator('.word-list li').count()) > 300);
+    await ctx.close();
+  }
+
+  // ---------- R6 + R2: decks, first session, memory ----------
+  {
+    const { ctx, p } = await fresh();
+    await tab(p, 'Decks');
+    check('R6', '16 starter decks listed', (await p.locator('.card.deck').filter({ hasText: 'words ·' }).count()) >= 16, await p.locator('.card.deck b').allInnerTexts());
+    await tab(p, 'Study');
+    const startLabel = await p.getByRole('button', { name: /Start review/ }).innerText();
+    check('R2', 'first session offers 20 cards (10 new words x 2 directions)', /20 cards/.test(startLabel), startLabel);
+    await p.getByRole('button', { name: /Start review/ }).click();
+    const seen = [];
+    for (let i = 0; i < 200; i++) {
+      const s = await state(p); if (s === 'done') break;
+      seen.push(`${s}:${await card(p)}`);
+      await answer(p, { grade: i % 5 === 0 ? 'Forgot' : 'Got it' });
+    }
+    const summary = await p.locator('.summary').innerText();
+    check('R2', 'missed cards repeat in-session and summary lists them', /Words you missed/.test(summary) && seen.length > 20, `${seen.length} answers`);
+    let adj = 0; for (let i = 1; i < seen.length; i++) if (seen[i] === seen[i - 1]) adj++;
+    check('R2', 'no card shown twice in a row', adj === 0, adj);
+    await p.getByRole('button', { name: 'Done' }).click();
+    const cards = await db(p, 'cards'); const logs = await db(p, 'logs');
+    check('R2', 'progress saved per word and direction', cards.length === 20 && logs.length === seen.length, `${cards.length} cards, ${logs.length} logs`);
+    await p.reload(); await p.locator('.tabbar').waitFor();
+    check('R2', 'progress survives reload', (await db(p, 'cards')).length === 20);
+    const home = await p.locator('.card').first().innerText();
+    check('R2', 'home shows studied today', /20\s*studied today/.test(home), home.replace(/\n/g, ' '));
+    // weak drill picks the missed ones
+    const drill = p.getByRole('button', { name: /Drill \d+ weak/ });
+    check('R2', 'weak-words drill offered after misses', await drill.isVisible(), await p.locator('.card', { hasText: 'Drill weak words' }).innerText());
+    // stats
+    await tab(p, 'Progress');
+    const stats = await p.locator('.screen').innerText();
+    check('R2', 'progress screen shows struggling words and activity', /Words you struggle with/.test(stats) && !/Nothing yet/.test(stats), '');
+    await p.screenshot({ path: `${SHOTS}/uat-stats.png`, fullPage: true });
+    // nothing due and today's new words used up -> learn more
+    await settingsSet(p, { newPerDay: 10 });
+    await tab(p, 'Study');
+    const allCards = await db(p, 'cards');
+    await dbPut(p, 'cards', allCards.map((c) => ({ ...c, due: Date.now() + 86400000 * 3, fsrs: { ...c.fsrs, due: new Date(Date.now() + 86400000 * 3) } })));
+    await p.reload(); await p.locator('.tabbar').waitFor();
+    const more = p.getByRole('button', { name: /Learn \d+ more new words/ });
+    check('R2', '"Learn more" offered when nothing is due', (await p.getByText('Nothing due right now').isVisible()) && (await more.isVisible()));
+    check('R2', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- R3: sort (triage) ----------
+  {
+    const { ctx, p } = await fresh();
+    await tab(p, 'Decks');
+    const deck = p.locator('.card.deck').filter({ hasText: 'Food & Drink' });
+    await deck.getByRole('button', { name: /Sort/ }).click();
+    const order = [];
+    for (const c of ['Know it', 'Know it', 'Shaky', 'Shaky', 'New to me']) { order.push(await card(p)); await p.getByRole('button', { name: c }).click(); }
+    await p.getByRole('button', { name: 'Stop sorting' }).click();
+    const cards = await db(p, 'cards'); const words = await db(p, 'words');
+    const days = (c) => (c.due - Date.now()) / 86400000;
+    const byWord = {}; for (const c of cards) (byWord[c.wordId] ??= []).push(c);
+    const ids = Object.keys(byWord);
+    const groups = Object.values(byWord).map((cs) => cs.map((c) => days(c)));
+    const knownGroups = groups.filter((g) => g.every((d) => d >= 4));
+    const shakyGroups = groups.filter((g) => g.every((d) => d >= 0.9 && d <= 3.5));
+    check('R3', '"Know it": both directions first due in ~a week', knownGroups.length === 2, JSON.stringify(groups.map((g) => g.map((d) => d.toFixed(1)))));
+    check('R3', '"Shaky": back in a day or two', shakyGroups.length === 2);
+    check('R3', '"New to me": no cards, left for normal study', ids.length === 4 && words.filter((w) => w.triaged).length === 5);
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    const sessionWords = [];
+    for (let i = 0; i < 200; i++) { const s = await state(p); if (s === 'done') break; sessionWords.push(await card(p)); await answer(p); }
+    const sortedKnown = order.slice(0, 4).map((t) => t.replace(/\s/g, ''));
+    check('R3', 'sorted words do not appear in today\'s session', !sessionWords.some((t) => sortedKnown.includes(t.replace(/\s/g, ''))), sessionWords.slice(0, 5).join(' | '));
+    check('R3', 'sorted words do not use up the new-word allowance', (await db(p, 'cards')).length - 8 === 20, (await db(p, 'cards')).length);
+    await ctx.close();
+  }
+
+  // ---------- R4: furigana ----------
+  {
+    const { ctx, p } = await fresh();
+    const rtVis = () => p.locator('.prompt rt').first().evaluate((e) => getComputedStyle(e).visibility).catch(() => 'none');
+    const toKanjiCard = async () => { for (let i = 0; i < 25; i++) { if ((await state(p)) === 'self' && (await rtVis()) !== 'none') return; await answer(p); } };
+    for (const mode of ['always', 'tap', 'never']) {
+      await settingsSet(p, { furigana: mode, directions: { recognition: true, recall: false, listening: false } });
+      await tab(p, 'Study');
+      await p.getByRole('button', { name: /Start review|Learn/ }).first().click();
+      await toKanjiCard();
+      const v = await rtVis();
+      if (mode === 'always') check('R4', 'furigana: always shows hiragana above kanji', v === 'visible', v);
+      if (mode === 'tap') {
+        await p.locator('.prompt .jp').click();
+        const after = await rtVis();
+        await answer(p); await toKanjiCard();
+        const next = await rtVis();
+        check('R4', 'furigana: tap mode hidden, tap reveals, resets on next card', v === 'hidden' && after === 'visible' && next === 'hidden', `${v} -> ${after} -> next ${next}`);
+      }
+      if (mode === 'never') {
+        await p.getByRole('button', { name: 'Show answer' }).click();
+        const reading = await p.locator('.answer .reading').isVisible();
+        check('R4', 'furigana: never hides it, reading shown with the answer', v === 'hidden' && reading, `${v}, reading ${reading}`);
+        await p.getByRole('button', { name: 'Got it' }).click();
+      }
+      await p.getByRole('button', { name: 'End session' }).click();
+    }
+    await ctx.close();
+  }
+
+  // ---------- R5: answer modes ----------
+  {
+    const { ctx, p } = await fresh();
+    await settingsSet(p, { directions: { recognition: true, recall: true, listening: true }, answerMode: { recognition: 'type', recall: 'type', listening: 'type' }, newPerDay: 15 });
+    // make the first new words known: Places & Directions only
+    const words = await db(p, 'words');
+    const byPrompt = (en) => words.find((w) => w.en.join(' · ') === en);
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    let jpRight = 0, jpTried = 0, enRight = 0, enTried = 0, listenTyped = 0, synonymHint = false, override = false;
+    for (let i = 0; i < 120; i++) {
+      const s = await state(p); if (s === 'done') break;
+      const prompt = await card(p);
+      if (s === 'typeJp') {
+        const w = byPrompt(prompt.split(' ')[0] === prompt ? prompt : prompt) ?? words.find((w) => prompt.startsWith(w.en.join(' · ')));
+        if (w) {
+          const { toRomaji } = require('wanakana');
+          const reading = w.jp.replace(/\{([^|}]+)\|([^}]+)\}/g, '$2').replace(/[〜~]/g, '');
+          const variants = [toRomaji(reading), reading, require('wanakana').toKatakana(reading)];
+          const typed = variants[jpTried % 3];
+          await p.locator('.answer-form input').fill(typed);
+          await p.getByRole('button', { name: 'Check' }).click();
+          jpTried++;
+          if (await p.getByText('✓ Correct').isVisible()) jpRight++; else results.push({ req: 'R5', name: `typed JP rejected: ${prompt} <- ${typed}`, ok: false, detail: '' });
+          await p.getByRole('button', { name: 'Next' }).click();
+          continue;
+        }
+      }
+      if (s === 'typeEn') {
+        const isListen = await p.locator('.pill', { hasText: 'Listen' }).isVisible();
+        if (isListen) listenTyped++;
+        // look up the meaning via the database by the shown Japanese
+        const plain = prompt.replace(/\s/g, '');
+        const w = words.find((w) => w.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1') === plain.replace(/[ぁ-ゖ]+(?=[ぁ-ゖ]*$)/, (m) => m) || plain.includes(w.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1')));
+        const meaning = w ? w.en[0] : 'zzz';
+        // introduce a small typo on longer words
+        const typed = meaning.length > 6 ? meaning.slice(0, -2) + meaning.slice(-1) : meaning.toUpperCase();
+        await p.locator('.answer-form input').fill(isListen ? 'zzz' : typed);
+        await p.getByRole('button', { name: 'Check' }).click();
+        if (!isListen) { enTried++; if (await p.getByText('✓ Correct').isVisible()) enRight++; }
+        if (isListen && !override) {
+          await p.getByRole('button', { name: 'I was right' }).click(); override = true;
+          const last = (await db(p, 'logs')).sort((a, b) => b.at - a.at)[0];
+          check('R5', '"I was right" counts the answer as correct', last.correct === 1);
+          continue;
+        }
+        await p.getByRole('button', { name: 'Next' }).click();
+        continue;
+      }
+      await answer(p);
+    }
+    check('R5', 'typed Japanese accepted as romaji, hiragana or katakana', jpTried > 5 && jpRight === jpTried, `${jpRight}/${jpTried}`);
+    check('R5', 'typed English tolerates case and small typos', enTried > 5 && enRight === enTried, `${enRight}/${enTried}`);
+    check('R5', 'listening cards appear and play audio', listenTyped > 0 && (await p.evaluate(() => window.__spoken.length)) > 0, `${listenTyped} listening cards`);
+    await p.getByRole('button', { name: 'Done' }).click().catch(() => {});
+    // synonym: ask for 朝食 (breakfast formal), type asagohan
+    const target = words.find((w) => w.id === 'hotel-009');
+    await dbPut(p, 'cards', [{ id: 'hotel-009|recall', wordId: 'hotel-009', dir: 'recall', fsrs: { due: new Date(Date.now() - 1000), stability: 3, difficulty: 5, elapsed_days: 3, scheduled_days: 3, learning_steps: 0, reps: 2, lapses: 0, state: 2, last_review: new Date(Date.now() - 3 * 86400000) }, due: Date.now() - 1000, introducedAt: Date.now() - 4 * 86400000, lastCorrect: 1 }]);
+    await settingsSet(p, { sessionSize: 5, newPerDay: 0, disabledDecks: [] });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    for (let i = 0; i < 30; i++) {
+      const s = await state(p); if (s === 'done') break;
+      if (s === 'typeJp' && (await card(p)).startsWith(target.en[0])) {
+        await p.locator('.answer-form input').fill('asagohan');
+        await p.getByRole('button', { name: 'Check' }).click();
+        synonymHint = await p.locator('.hint').isVisible();
+        await p.locator('.answer-form input').fill('choushoku');
+        await p.getByRole('button', { name: 'Check' }).click();
+        check('R5', 'typing a synonym (朝ご飯 for 朝食) asks to try again, then accepts the right word', synonymHint && (await p.getByText('✓ Correct').isVisible()));
+        await p.getByRole('button', { name: 'Next' }).click();
+        continue;
+      }
+      await answer(p);
+    }
+    check('R5', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- R7: own words ----------
+  {
+    const { ctx, p } = await fresh();
+    await tab(p, 'Words');
+    await p.getByRole('button', { name: '+ Add' }).click();
+    await p.getByPlaceholder('e.g. 食べる or コーヒー').fill('乗り換え');
+    await p.getByPlaceholder(/たべる/).fill('norikae');
+    await p.getByPlaceholder(/たべる/).blur();
+    await p.getByPlaceholder('e.g. to eat; eat').fill('transfer');
+    check('R7', 'duplicate of a starter word is blocked', await p.getByText('You already have this word').isVisible());
+    await p.getByPlaceholder('e.g. 食べる or コーヒー').fill('美術館');
+    await p.getByPlaceholder(/たべる/).fill('bijutsukan'); await p.getByPlaceholder(/たべる/).blur();
+    await p.getByPlaceholder('e.g. to eat; eat').fill('art museum; museum');
+    const preview = await p.locator('.preview').innerText();
+    check('R7', 'romaji reading converted and furigana previewed', /びじゅつかん/.test(preview), preview.replace(/\n/g, ' '));
+    p.__promptAnswer = 'Sightseeing';
+    await p.locator('label', { hasText: 'Deck' }).locator('select').selectOption('__new');
+    await p.waitForTimeout(400);
+    await p.getByRole('button', { name: 'Save', exact: true }).click();
+    let words = await db(p, 'words');
+    const art = words.find((w) => w.en[0] === 'art museum');
+    check('R7', 'word saved with furigana into a new custom deck', art && art.jp === '{美術館|びじゅつかん}' && art.deck.startsWith('custom-'), JSON.stringify(art));
+    // bulk
+    await p.getByRole('button', { name: 'Bulk add' }).click();
+    await p.locator('.sheet textarea').fill('食べ放題 | たべほうだい | all-you-can-eat | food\nコンセント | | power outlet\n切符 | きっぷ | ticket\n\t\n漢字だけ | | no reading\nジャケット\tjacket\n寿司屋 | sushiya | sushi restaurant');
+    await p.waitForTimeout(200);
+    const info = await p.locator('.sheet').innerText();
+    check('R7', 'bulk add: counts ready / duplicates / problems', /4 ready/.test(info) && /1 already/.test(info) && /1 with problems/.test(info), info.split('\n').filter((l) => /ready|Line/.test(l)).join(' | '));
+    await p.getByRole('button', { name: /^Add \d+ words$/ }).click();
+    await p.locator('.sheet .icon-btn[aria-label=Close]').click();
+    words = await db(p, 'words');
+    const tabeho = words.find((w) => w.en[0] === 'all-you-can-eat');
+    check('R7', 'bulk add aligns okurigana and keeps tags', tabeho?.jp === '{食|た}べ{放題|ほうだい}' && tabeho?.tags?.[0] === 'food', JSON.stringify(tabeho));
+    check('R7', 'bulk add: 2-column Japanese|English and romaji readings', words.some((w) => w.jp === 'ジャケット' && w.en[0] === 'jacket') && words.some((w) => w.jp === '{寿司屋|すしや}'));
+    // study the new word, then edit it: progress must stay
+    await settingsSet(p, { disabledDecks: words.filter((w) => w.source === 'builtin').map((w) => w.deck).filter((v, i, a) => a.indexOf(v) === i) });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    await finishSession(p);
+    const cardsBefore = (await db(p, 'cards')).filter((c) => c.wordId === art.id).length;
+    await tab(p, 'Words');
+    await p.getByPlaceholder(/Search/).fill('museum');
+    await p.locator('.word-list li').first().click();
+    await p.locator('.sheet textarea').fill('Ueno has lots');
+    await p.getByRole('button', { name: 'Save note' }).click();
+    await p.getByRole('button', { name: 'Edit' }).click();
+    await p.getByPlaceholder('e.g. to eat; eat').fill('art museum; art gallery');
+    await p.getByRole('button', { name: 'Save', exact: true }).click();
+    words = await db(p, 'words');
+    const art2 = words.find((w) => w.id === art.id);
+    check('R7', 'editing keeps the word id, progress and note', art2.en.includes('art gallery') && art2.myNote === 'Ueno has lots' && (await db(p, 'cards')).filter((c) => c.wordId === art.id).length === cardsBefore && cardsBefore > 0, `${cardsBefore} cards`);
+    // suspend
+    await p.getByRole('button', { name: /Pause/ }).click();
+    check('R7', 'pause marks the word suspended', (await db(p, 'words')).find((w) => w.id === art.id).suspended === 1);
+    // search variants
+    await p.locator('.sheet .icon-btn[aria-label=Close]').click();
+    await settingsSet(p, { disabledDecks: [] });
+    await tab(p, 'Words');
+    for (const q of ['eki', 'えき', 'station', '駅']) {
+      await p.getByPlaceholder(/Search/).fill(q);
+      check('R7', `search finds 駅 by "${q}"`, (await p.locator('.word-list li').allInnerTexts()).some((t) => t.includes('駅')));
+    }
+    // delete
+    await p.getByPlaceholder(/Search/).fill('jacket');
+    await p.locator('.word-list li').first().click();
+    await p.getByRole('button', { name: 'Delete' }).click();
+    await p.locator('.sheet').waitFor({ state: 'detached' });
+    check('R7', 'delete removes your own word and closes the sheet', !(await db(p, 'words')).some((w) => w.en[0] === 'jacket'));
+    // starter words can't be deleted, only paused
+    await p.getByPlaceholder(/Search/).fill('station');
+    await p.locator('.word-list li').first().click();
+    check('R7', 'starter words: no delete/edit, can pause', !(await p.getByRole('button', { name: 'Delete' }).isVisible()) && (await p.getByRole('button', { name: /Pause/ }).isVisible()));
+    check('R7', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- Settings, trip, backup ----------
+  {
+    const { ctx, p } = await fresh();
+    await tab(p, 'Settings');
+    const trip = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    await p.locator('input[type=date]').fill(trip);
+    await p.waitForTimeout(300);
+    await tab(p, 'Study');
+    check('Trip', 'countdown shows days until the trip', /3[01] days until Japan/.test(await p.locator('.hero').innerText()), await p.locator('.hero').innerText());
+    // session size
+    await settingsSet(p, { sessionSize: 10, newPerDay: 15 });
+    await tab(p, 'Study');
+    check('Settings', 'session size setting applies', /10 cards/.test(await p.getByRole('button', { name: /Start review/ }).innerText()));
+    await p.getByRole('button', { name: /Start review/ }).click();
+    await finishSession(p, { grade: 'Got it' });
+    // last direction cannot be unticked
+    await tab(p, 'Settings');
+    await p.locator('label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
+    check('Settings', 'cannot untick the last practice direction', (await p.locator('label.check', { hasText: 'English → Japanese' }).locator('input').isDisabled()) && (await p.locator('.setting-row input:checked').count()) === 1);
+    await p.locator('label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
+    // backup -> reset -> restore
+    const before = { cards: (await db(p, 'cards')).length, logs: (await db(p, 'logs')).length };
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Back up progress' }).click()]);
+    const file = `${SHOTS}/backup.json`; await dl.saveAs(file);
+    const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
+    check('Backup', 'backup file contains progress', backup.format === 'tango-backup' && backup.cards.length === before.cards, `${backup.cards.length} cards`);
+    await p.getByRole('button', { name: 'Reset all progress' }).click();
+    await p.waitForTimeout(500);
+    const afterReset = (await db(p, 'cards')).length;
+    await p.locator('input[type=file]').setInputFiles(file);
+    await p.waitForTimeout(1000);
+    const restored = { cards: (await db(p, 'cards')).length, logs: (await db(p, 'logs')).length };
+    const restoredCard = (await db(p, 'cards'))[0];
+    check('Backup', 'reset clears progress; restore brings it back exactly', afterReset === 0 && restored.cards === before.cards && restored.logs === before.logs && restoredCard.fsrs.due instanceof Date, JSON.stringify({ before, afterReset, restored }));
+    const kv = (await db(p, 'kv')).find((k) => k.key === 'settings').value;
+    check('Backup', 'restore keeps settings (trip date)', kv.tripDate === trip);
+    check('Settings', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- R10: scale ----------
+  {
+    const { ctx, p } = await fresh();
+    const now = Date.now();
+    const many = Array.from({ length: 1500 }, (_, i) => ({ id: `user-bulk${i}`, jp: `テスト${i}`, en: [`test ${i}`], deck: 'mine', source: 'user', retired: 0, addedAt: now + i }));
+    await dbPut(p, 'words', many);
+    const cards = many.slice(0, 1200).flatMap((w, i) => ['recognition', 'recall'].map((dir) => ({ id: `${w.id}|${dir}`, wordId: w.id, dir, fsrs: { due: new Date(now - i * 1000), stability: 1 + (i % 30), difficulty: 5, elapsed_days: 1, scheduled_days: 1, learning_steps: 0, reps: 3, lapses: i % 4, state: 2, last_review: new Date(now - 86400000 * 2) }, due: now - i * 1000, introducedAt: now - 86400000 * 10, lastCorrect: i % 7 ? 1 : 0 })));
+    await dbPut(p, 'cards', cards);
+    const t0 = Date.now(); await p.reload(); await p.getByRole('button', { name: /Start review/ }).waitFor(); const load = Date.now() - t0;
+    check('R10', `home with 1,890 words / 2,400 cards loads quickly`, load < 4000, `${load} ms`);
+    const t1 = Date.now(); await tab(p, 'Words'); await p.locator('.word-list li').first().waitFor(); const wl = Date.now() - t1;
+    check('R10', 'word list with 1,890 words renders quickly', wl < 4000, `${wl} ms`);
+    const t2 = Date.now(); await tab(p, 'Study'); await p.getByRole('button', { name: /Start review/ }).click(); await waitCard(p); const st = Date.now() - t2;
+    check('R10', 'session starts quickly with a big backlog', st < 3000, `${st} ms`);
+    await ctx.close();
+  }
+
+  // ---------- dark mode ----------
+  {
+    const { ctx, p } = await fresh({ colorScheme: 'dark' });
+    await p.screenshot({ path: `${SHOTS}/uat-dark-home.png` });
+    await p.getByRole('button', { name: /Start review/ }).click(); await answer(p).catch(() => {});
+    await p.getByRole('button', { name: 'Show answer' }).click().catch(() => {});
+    await p.screenshot({ path: `${SHOTS}/uat-dark-review.png` });
+    await ctx.close();
+  }
+
+  await browser.close();
+  const fails = results.filter((r) => !r.ok);
+  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${r.req}] ${r.name}${r.ok ? '' : '  -> ' + r.detail}`);
+  console.log(`\n${results.length - fails.length}/${results.length} passed`);
+  process.exitCode = fails.length ? 1 : 0;
+})().catch(async (e) => { console.error('CRASH', e.message.split('\n').slice(0, 6).join('\n')); for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${r.req}] ${r.name}${r.ok ? '' : '  -> ' + r.detail}`); await browser?.close(); process.exit(1); });

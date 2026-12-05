@@ -9,6 +9,9 @@ repetition, `wanakana` for kana/romaji. See `docs/PLAN.md` for requirements and 
 - `npm run dev`: dev server (`--host`, so a phone on the same Wi-Fi can open it)
 - `npm test`: unit tests (Vitest), including deck content validation
 - `npm run build`: type check + production build into `dist/`
+- `node scripts/uat.cjs [shots-dir]`: acceptance test of all key features in an emulated
+  Android phone, against `npx vite preview --port 4173` of a fresh build. Run it after any
+  change to study/scheduling/UI logic, and add a check when adding a feature.
 - Deploy: push to `main`; `.github/workflows/deploy.yml` tests, builds and publishes to GitHub Pages.
 
 ## The one rule: never lose the learner's progress
