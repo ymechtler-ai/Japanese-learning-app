@@ -1,0 +1,31 @@
+{
+  "id": "transport",
+  "name": "Trains & Transport",
+  "icon": "🚄",
+  "order": 60,
+  "words": [
+    {"id":"transport-001","jp":"{駅|えき}","en":["station"]},
+    {"id":"transport-002","jp":"{電車|でんしゃ}","en":["train"]},
+    {"id":"transport-003","jp":"{新幹線|しんかんせん}","en":["bullet train","shinkansen"]},
+    {"id":"transport-004","jp":"{地下鉄|ちかてつ}","en":["subway","metro"]},
+    {"id":"transport-005","jp":"バス","en":["bus"]},
+    {"id":"transport-006","jp":"タクシー","en":["taxi"]},
+    {"id":"transport-007","jp":"{切符|きっぷ}","en":["ticket"]},
+    {"id":"transport-008","jp":"{切符売|きっぷう}り{場|ば}","en":["ticket office"]},
+    {"id":"transport-009","jp":"{乗|の}り{場|ば}","en":["boarding area","bus/taxi stop"]},
+    {"id":"transport-010","jp":"{番線|ばんせん}","en":["platform number","track"]},
+    {"id":"transport-011","jp":"{改札|かいさつ}","en":["ticket gate"]},
+    {"id":"transport-012","jp":"{出口|でぐち}","en":["exit"]},
+    {"id":"transport-013","jp":"{入口|いりぐち}","en":["entrance"]},
+    {"id":"transport-014","jp":"{乗|の}り{換|か}え","en":["transfer","change trains"]},
+    {"id":"transport-015","jp":"{空港|くうこう}","en":["airport"]},
+    {"id":"transport-016","jp":"{片道|かたみち}","en":["one-way"]},
+    {"id":"transport-017","jp":"{往復|おうふく}","en":["round trip","return"]},
+    {"id":"transport-018","jp":"{指定席|していせき}","en":["reserved seat"]},
+    {"id":"transport-019","jp":"{自由席|じゆうせき}","en":["unreserved seat"]},
+    {"id":"transport-020","jp":"{次|つぎ}の{駅|えき}","en":["next station"]},
+    {"id":"transport-021","jp":"〜{行|ゆ}き","en":["bound for ~"],"alt":["いき"]},
+    {"id":"transport-022","jp":"{終電|しゅうでん}","en":["last train"]},
+    {"id":"transport-023","jp":"ICカード","en":["IC card","Suica"]}
+  ]
+}

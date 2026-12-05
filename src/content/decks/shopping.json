@@ -1,0 +1,27 @@
+{
+  "id": "shopping",
+  "name": "Shopping",
+  "icon": "🛍️",
+  "order": 80,
+  "words": [
+    {"id":"shopping-001","jp":"{店|みせ}","en":["shop","store"]},
+    {"id":"shopping-002","jp":"これ","en":["this"]},
+    {"id":"shopping-003","jp":"それ","en":["that"]},
+    {"id":"shopping-004","jp":"あれ","en":["that over there"]},
+    {"id":"shopping-005","jp":"いくらですか","en":["how much is it?"]},
+    {"id":"shopping-006","jp":"{袋|ふくろ}","en":["bag"]},
+    {"id":"shopping-007","jp":"レシート","en":["receipt"]},
+    {"id":"shopping-008","jp":"{免税|めんぜい}","en":["tax-free","duty-free"]},
+    {"id":"shopping-009","jp":"{試着|しちゃく}してもいいですか","en":["can I try it on?"]},
+    {"id":"shopping-010","jp":"サイズ","en":["size"]},
+    {"id":"shopping-011","jp":"{色|いろ}","en":["color"]},
+    {"id":"shopping-012","jp":"お{土産|みやげ}","en":["souvenir"]},
+    {"id":"shopping-013","jp":"{見|み}ているだけです","en":["I'm just looking"]},
+    {"id":"shopping-014","jp":"クレジットカード","en":["credit card"]},
+    {"id":"shopping-015","jp":"{売|う}り{切|き}れ","en":["sold out"]},
+    {"id":"shopping-016","jp":"{割引|わりびき}","en":["discount"]},
+    {"id":"shopping-017","jp":"セール","en":["sale"]},
+    {"id":"shopping-018","jp":"{営業中|えいぎょうちゅう}","en":["open (for business)"]},
+    {"id":"shopping-019","jp":"{閉店|へいてん}","en":["closed","closing time"]}
+  ]
+}

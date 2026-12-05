@@ -1,0 +1,31 @@
+{
+  "id": "verbs",
+  "name": "Useful Verbs",
+  "icon": "🏃",
+  "order": 110,
+  "words": [
+    {"id":"verbs-001","jp":"{行|い}く","en":["to go"]},
+    {"id":"verbs-002","jp":"{来|く}る","en":["to come"]},
+    {"id":"verbs-003","jp":"{帰|かえ}る","en":["to go home","to return"]},
+    {"id":"verbs-004","jp":"{食|た}べる","en":["to eat"]},
+    {"id":"verbs-005","jp":"{飲|の}む","en":["to drink"]},
+    {"id":"verbs-006","jp":"{見|み}る","en":["to see","to watch","to look"]},
+    {"id":"verbs-007","jp":"{買|か}う","en":["to buy"]},
+    {"id":"verbs-008","jp":"{乗|の}る","en":["to ride","to get on"]},
+    {"id":"verbs-009","jp":"{降|お}りる","en":["to get off"]},
+    {"id":"verbs-010","jp":"{待|ま}つ","en":["to wait"]},
+    {"id":"verbs-011","jp":"{探|さが}す","en":["to look for","to search"]},
+    {"id":"verbs-012","jp":"{分|わ}かる","en":["to understand"]},
+    {"id":"verbs-013","jp":"{払|はら}う","en":["to pay"]},
+    {"id":"verbs-014","jp":"{使|つか}う","en":["to use"]},
+    {"id":"verbs-015","jp":"{話|はな}す","en":["to speak","to talk"]},
+    {"id":"verbs-016","jp":"{歩|ある}く","en":["to walk"]},
+    {"id":"verbs-017","jp":"{泊|と}まる","en":["to stay overnight"]},
+    {"id":"verbs-018","jp":"{休|やす}む","en":["to rest"]},
+    {"id":"verbs-019","jp":"{開|あ}く","en":["to open (by itself)"]},
+    {"id":"verbs-020","jp":"{閉|し}まる","en":["to close (by itself)"]},
+    {"id":"verbs-021","jp":"{撮|と}る","en":["to take (a photo)"]},
+    {"id":"verbs-022","jp":"ある","en":["to exist","to have (things)"]},
+    {"id":"verbs-023","jp":"いる","en":["to exist","to be (people, animals)"]}
+  ]
+}

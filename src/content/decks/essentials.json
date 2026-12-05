@@ -1,0 +1,31 @@
+{
+  "id": "essentials",
+  "name": "Greetings & Essentials",
+  "icon": "👋",
+  "order": 10,
+  "words": [
+    {"id":"essentials-001","jp":"こんにちは","en":["hello","good afternoon"]},
+    {"id":"essentials-002","jp":"おはようございます","en":["good morning"]},
+    {"id":"essentials-003","jp":"こんばんは","en":["good evening"]},
+    {"id":"essentials-004","jp":"ありがとうございます","en":["thank you"]},
+    {"id":"essentials-005","jp":"すみません","en":["excuse me","sorry"],"note":"Also used to get a waiter's attention."},
+    {"id":"essentials-006","jp":"ごめんなさい","en":["I'm sorry"]},
+    {"id":"essentials-007","jp":"お{願|ねが}いします","en":["please"],"note":"When asking for something."},
+    {"id":"essentials-008","jp":"どうぞ","en":["please go ahead","here you are"]},
+    {"id":"essentials-009","jp":"はい","en":["yes"]},
+    {"id":"essentials-010","jp":"いいえ","en":["no"]},
+    {"id":"essentials-011","jp":"{大丈夫|だいじょうぶ}です","en":["it's okay","I'm fine","no thanks"]},
+    {"id":"essentials-012","jp":"{分|わ}かりません","en":["I don't understand","I don't know"]},
+    {"id":"essentials-013","jp":"{日本語|にほんご}","en":["Japanese (language)"]},
+    {"id":"essentials-014","jp":"{英語|えいご}","en":["English (language)"]},
+    {"id":"essentials-015","jp":"{英語|えいご}を{話|はな}せますか","en":["can you speak English?"]},
+    {"id":"essentials-016","jp":"もう{一度|いちど}お{願|ねが}いします","en":["once more, please"]},
+    {"id":"essentials-017","jp":"ゆっくりお{願|ねが}いします","en":["slowly, please"]},
+    {"id":"essentials-018","jp":"いただきます","en":["let's eat"],"note":"Said before eating."},
+    {"id":"essentials-019","jp":"ごちそうさまでした","en":["thank you for the meal"],"note":"Said after eating."},
+    {"id":"essentials-020","jp":"さようなら","en":["goodbye"]},
+    {"id":"essentials-021","jp":"{失礼|しつれい}します","en":["excuse me (entering or leaving)"]},
+    {"id":"essentials-022","jp":"{名前|なまえ}","en":["name"]},
+    {"id":"essentials-023","jp":"トイレ","en":["toilet","restroom"]}
+  ]
+}

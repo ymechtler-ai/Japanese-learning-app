@@ -1,0 +1,30 @@
+{
+  "id": "numbers",
+  "name": "Numbers & Counting",
+  "icon": "🔢",
+  "order": 20,
+  "words": [
+    {"id":"numbers-001","jp":"{一|いち}","en":["one","1"]},
+    {"id":"numbers-002","jp":"{二|に}","en":["two","2"]},
+    {"id":"numbers-003","jp":"{三|さん}","en":["three","3"]},
+    {"id":"numbers-004","jp":"{四|よん}","en":["four","4"],"alt":["し"]},
+    {"id":"numbers-005","jp":"{五|ご}","en":["five","5"]},
+    {"id":"numbers-006","jp":"{六|ろく}","en":["six","6"]},
+    {"id":"numbers-007","jp":"{七|なな}","en":["seven","7"],"alt":["しち"]},
+    {"id":"numbers-008","jp":"{八|はち}","en":["eight","8"]},
+    {"id":"numbers-009","jp":"{九|きゅう}","en":["nine","9"],"alt":["く"]},
+    {"id":"numbers-010","jp":"{十|じゅう}","en":["ten","10"]},
+    {"id":"numbers-011","jp":"{百|ひゃく}","en":["hundred","100"]},
+    {"id":"numbers-012","jp":"{千|せん}","en":["thousand","1000"]},
+    {"id":"numbers-013","jp":"{一万|いちまん}","en":["ten thousand","10000"]},
+    {"id":"numbers-014","jp":"{円|えん}","en":["yen"]},
+    {"id":"numbers-015","jp":"いくら","en":["how much"]},
+    {"id":"numbers-016","jp":"{一|ひと}つ","en":["one (thing)"]},
+    {"id":"numbers-017","jp":"{二|ふた}つ","en":["two (things)"]},
+    {"id":"numbers-018","jp":"{三|みっ}つ","en":["three (things)"]},
+    {"id":"numbers-019","jp":"{一人|ひとり}","en":["one person","alone"]},
+    {"id":"numbers-020","jp":"{二人|ふたり}","en":["two people"]},
+    {"id":"numbers-021","jp":"{何人|なんにん}","en":["how many people"]},
+    {"id":"numbers-022","jp":"{半分|はんぶん}","en":["half"]}
+  ]
+}

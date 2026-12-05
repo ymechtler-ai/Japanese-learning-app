@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#c2410c"/>
+  <circle cx="256" cy="230" r="120" fill="#fffaf5"/>
+  <text x="256" y="282" text-anchor="middle" font-family="'Noto Sans JP','Hiragino Sans',sans-serif" font-size="150" font-weight="700" fill="#c2410c">単</text>
+  <text x="256" y="440" text-anchor="middle" font-family="'Noto Sans JP','Hiragino Sans',sans-serif" font-size="64" font-weight="700" fill="#fffaf5">たんご</text>
+</svg>

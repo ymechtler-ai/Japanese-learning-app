@@ -1,0 +1,32 @@
+{
+  "id": "time",
+  "name": "Time & Days",
+  "icon": "🕒",
+  "order": 30,
+  "words": [
+    {"id":"time-001","jp":"{今日|きょう}","en":["today"]},
+    {"id":"time-002","jp":"{明日|あした}","en":["tomorrow"]},
+    {"id":"time-003","jp":"{昨日|きのう}","en":["yesterday"]},
+    {"id":"time-004","jp":"{今|いま}","en":["now"]},
+    {"id":"time-005","jp":"{朝|あさ}","en":["morning"]},
+    {"id":"time-006","jp":"{昼|ひる}","en":["noon","daytime"]},
+    {"id":"time-007","jp":"{夜|よる}","en":["night","evening"]},
+    {"id":"time-008","jp":"{午前|ごぜん}","en":["a.m.","morning"]},
+    {"id":"time-009","jp":"{午後|ごご}","en":["p.m.","afternoon"]},
+    {"id":"time-010","jp":"{何時|なんじ}","en":["what time"]},
+    {"id":"time-011","jp":"{時間|じかん}","en":["time","hours"]},
+    {"id":"time-012","jp":"{分|ふん}","en":["minute(s)"],"alt":["ぷん"]},
+    {"id":"time-013","jp":"{週末|しゅうまつ}","en":["weekend"]},
+    {"id":"time-014","jp":"{月曜日|げつようび}","en":["Monday"]},
+    {"id":"time-015","jp":"{火曜日|かようび}","en":["Tuesday"]},
+    {"id":"time-016","jp":"{水曜日|すいようび}","en":["Wednesday"]},
+    {"id":"time-017","jp":"{木曜日|もくようび}","en":["Thursday"]},
+    {"id":"time-018","jp":"{金曜日|きんようび}","en":["Friday"]},
+    {"id":"time-019","jp":"{土曜日|どようび}","en":["Saturday"]},
+    {"id":"time-020","jp":"{日曜日|にちようび}","en":["Sunday"]},
+    {"id":"time-021","jp":"{毎日|まいにち}","en":["every day"]},
+    {"id":"time-022","jp":"{後|あと}で","en":["later"]},
+    {"id":"time-023","jp":"まだ","en":["not yet","still"]},
+    {"id":"time-024","jp":"もう","en":["already","more"]}
+  ]
+}

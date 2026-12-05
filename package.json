@@ -1,0 +1,41 @@
+{
+  "name": "japanese-learning-app",
+  "version": "0.1.0",
+  "description": "Japanese vocab trainer (installable phone app) that focuses on the words you struggle with",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ymechtler-ai/japanese-learning-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ymechtler-ai/japanese-learning-app/issues"
+  },
+  "homepage": "https://github.com/ymechtler-ai/japanese-learning-app#readme",
+  "dependencies": {
+    "dexie": "^4.4.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^5.4.2",
+    "wanakana": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/wanakana": "^4.0.6",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

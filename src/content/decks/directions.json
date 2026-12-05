@@ -1,0 +1,33 @@
+{
+  "id": "directions",
+  "name": "Places & Directions",
+  "icon": "🧭",
+  "order": 70,
+  "words": [
+    {"id":"directions-001","jp":"どこ","en":["where"]},
+    {"id":"directions-002","jp":"〜はどこですか","en":["where is ~?"]},
+    {"id":"directions-003","jp":"{右|みぎ}","en":["right"]},
+    {"id":"directions-004","jp":"{左|ひだり}","en":["left"]},
+    {"id":"directions-005","jp":"まっすぐ","en":["straight ahead"]},
+    {"id":"directions-006","jp":"{前|まえ}","en":["front","before"]},
+    {"id":"directions-007","jp":"{後|うし}ろ","en":["behind","back"]},
+    {"id":"directions-008","jp":"{近|ちか}く","en":["nearby","near"]},
+    {"id":"directions-009","jp":"ここ","en":["here"]},
+    {"id":"directions-010","jp":"そこ","en":["there"]},
+    {"id":"directions-011","jp":"あそこ","en":["over there"]},
+    {"id":"directions-012","jp":"{地図|ちず}","en":["map"]},
+    {"id":"directions-013","jp":"{道|みち}","en":["road","way"]},
+    {"id":"directions-014","jp":"{角|かど}","en":["corner"]},
+    {"id":"directions-015","jp":"{信号|しんごう}","en":["traffic light"]},
+    {"id":"directions-016","jp":"{交番|こうばん}","en":["police box"]},
+    {"id":"directions-017","jp":"コンビニ","en":["convenience store"]},
+    {"id":"directions-018","jp":"{銀行|ぎんこう}","en":["bank"]},
+    {"id":"directions-019","jp":"{神社|じんじゃ}","en":["shrine","Shinto shrine"]},
+    {"id":"directions-020","jp":"お{寺|てら}","en":["temple","Buddhist temple"]},
+    {"id":"directions-021","jp":"{公園|こうえん}","en":["park"]},
+    {"id":"directions-022","jp":"{北|きた}","en":["north"]},
+    {"id":"directions-023","jp":"{南|みなみ}","en":["south"]},
+    {"id":"directions-024","jp":"{東|ひがし}","en":["east"]},
+    {"id":"directions-025","jp":"{西|にし}","en":["west"]}
+  ]
+}

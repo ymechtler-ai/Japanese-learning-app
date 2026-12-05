@@ -1,0 +1,26 @@
+{
+  "id": "hotel",
+  "name": "Hotel & Stay",
+  "icon": "🏨",
+  "order": 90,
+  "words": [
+    {"id":"hotel-001","jp":"ホテル","en":["hotel"]},
+    {"id":"hotel-002","jp":"{旅館|りょかん}","en":["ryokan","traditional inn"]},
+    {"id":"hotel-003","jp":"{部屋|へや}","en":["room"]},
+    {"id":"hotel-004","jp":"チェックイン","en":["check-in"]},
+    {"id":"hotel-005","jp":"チェックアウト","en":["check-out"]},
+    {"id":"hotel-006","jp":"{鍵|かぎ}","en":["key"]},
+    {"id":"hotel-007","jp":"{荷物|にもつ}","en":["luggage","baggage"]},
+    {"id":"hotel-008","jp":"{荷物|にもつ}を{預|あず}かってもらえますか","en":["can you hold my luggage?"]},
+    {"id":"hotel-009","jp":"{朝食|ちょうしょく}","en":["breakfast (formal)"]},
+    {"id":"hotel-010","jp":"{温泉|おんせん}","en":["hot spring","onsen"]},
+    {"id":"hotel-011","jp":"お{風呂|ふろ}","en":["bath"]},
+    {"id":"hotel-012","jp":"タオル","en":["towel"]},
+    {"id":"hotel-013","jp":"{予約|よやく}しています","en":["I have a reservation"]},
+    {"id":"hotel-014","jp":"{一泊|いっぱく}","en":["one night (stay)"]},
+    {"id":"hotel-015","jp":"〜{階|かい}","en":["~th floor","floor"]},
+    {"id":"hotel-016","jp":"エレベーター","en":["elevator","lift"]},
+    {"id":"hotel-017","jp":"{布団|ふとん}","en":["futon"]},
+    {"id":"hotel-018","jp":"{浴衣|ゆかた}","en":["yukata","cotton robe"]}
+  ]
+}

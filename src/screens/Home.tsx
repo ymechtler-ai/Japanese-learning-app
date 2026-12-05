@@ -1,0 +1,75 @@
+import { useMemo } from 'react';
+import { buildReviewSession, buildWeakSession, countIntroducedToday, dayKey, daysUntil, type StudyItem } from '../lib/srs';
+import { useApp } from '../state';
+import type { Tab } from '../App';
+
+export function Home({ start, go }: { start: (items: StudyItem[], title: string) => void; go: (t: Tab) => void }) {
+  const { words, cards, settings, deckOrder, cardsByWord } = useApp();
+  const now = Date.now();
+  const plan = useMemo(() => buildReviewSession({ words, cards, settings, now }, deckOrder), [words, cards, settings, deckOrder]); // eslint-disable-line react-hooks/exhaustive-deps
+  const extra = useMemo(
+    () => buildReviewSession({ words, cards, settings: { ...settings, newPerDay: countIntroducedToday(cards, now) + Math.max(5, Math.floor(settings.sessionSize / 2)) }, now: now }, deckOrder),
+    [words, cards, settings, deckOrder], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const weak = useMemo(() => buildWeakSession({ words, cards, settings, now }), [words, cards, settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const left = daysUntil(settings.tripDate, now);
+  const started = cardsByWord.size;
+  const reviewedToday = useMemo(() => {
+    const today = dayKey(now);
+    return cards.filter((c) => c.fsrs.last_review && dayKey(new Date(c.fsrs.last_review).getTime()) === today).length;
+  }, [cards]); // eslint-disable-line react-hooks/exhaustive-deps
+  const active = words.filter((w) => !w.retired).length;
+
+  return (
+    <div className="screen">
+      <header className="hero">
+        <h1 lang="ja">がんばって！</h1>
+        {left !== null && left > 0 ? (
+          <p>✈️ <b>{left}</b> {left === 1 ? 'day' : 'days'} until Japan</p>
+        ) : left === null ? (
+          <p className="muted small"><button className="link" onClick={() => go('settings')}>Set your trip date</button> so reviews are paced for it.</p>
+        ) : (
+          <p>🇯🇵 Enjoy Japan! Keep reviewing to hold on to it.</p>
+        )}
+      </header>
+
+      <div className="card">
+        <div className="stat-grid">
+          <div className="stat"><b>{plan.dueCount}</b><span>due now</span></div>
+          <div className="stat"><b>{plan.newCount}</b><span>new today</span></div>
+          <div className="stat"><b>{reviewedToday}</b><span>studied today</span></div>
+        </div>
+        {plan.items.length > 0 ? (
+          <button className="btn primary wide" onClick={() => start(plan.items, 'Review')}>
+            Start review · {plan.items.length} cards
+          </button>
+        ) : (
+          <>
+            <p className="center">Nothing due right now. 🎉</p>
+            {extra.items.length > 0 && (
+              <button className="btn primary wide" onClick={() => start(extra.items, 'Extra new words')}>
+                Learn {extra.newCount} more new words
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>Drill weak words</h3>
+        <p className="muted small">Practise the words you've been getting wrong or are about to forget, even if they're not due yet.</p>
+        <button className="btn wide" disabled={!weak.length} onClick={() => start(weak, 'Weak words drill')}>
+          {weak.length ? `Drill ${weak.length} weak cards` : 'No weak words yet'}
+        </button>
+      </div>
+
+      <div className="card">
+        <h3>Already know some words?</h3>
+        <p className="muted small">Quickly sort a deck's new words into “know it / shaky / new”, so you don't waste time on words you already know.</p>
+        <button className="btn wide" onClick={() => go('decks')}>Sort decks</button>
+      </div>
+
+      <p className="muted small center">{started} of {active} words started</p>
+    </div>
+  );
+}

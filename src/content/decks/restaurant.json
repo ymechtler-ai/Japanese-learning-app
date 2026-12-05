@@ -1,0 +1,28 @@
+{
+  "id": "restaurant",
+  "name": "At a Restaurant",
+  "icon": "🥢",
+  "order": 50,
+  "words": [
+    {"id":"restaurant-001","jp":"メニュー","en":["menu"]},
+    {"id":"restaurant-002","jp":"{英語|えいご}のメニューはありますか","en":["do you have an English menu?"]},
+    {"id":"restaurant-003","jp":"{注文|ちゅうもん}","en":["order"]},
+    {"id":"restaurant-004","jp":"これをください","en":["this one, please"]},
+    {"id":"restaurant-005","jp":"おすすめは{何|なん}ですか","en":["what do you recommend?"]},
+    {"id":"restaurant-006","jp":"お{会計|かいけい}お{願|ねが}いします","en":["the bill, please","check, please"]},
+    {"id":"restaurant-007","jp":"お{水|みず}をください","en":["water, please"]},
+    {"id":"restaurant-008","jp":"{予約|よやく}","en":["reservation"]},
+    {"id":"restaurant-009","jp":"{席|せき}","en":["seat"]},
+    {"id":"restaurant-010","jp":"{禁煙|きんえん}","en":["non-smoking"]},
+    {"id":"restaurant-011","jp":"{持|も}ち{帰|かえ}り","en":["takeaway","to go"]},
+    {"id":"restaurant-012","jp":"{店内|てんない}","en":["eat in","inside the shop"]},
+    {"id":"restaurant-013","jp":"{箸|はし}","en":["chopsticks"]},
+    {"id":"restaurant-014","jp":"お{手洗|てあら}い","en":["restroom","bathroom"]},
+    {"id":"restaurant-015","jp":"ベジタリアン","en":["vegetarian"]},
+    {"id":"restaurant-016","jp":"{肉|にく}は{食|た}べられません","en":["I can't eat meat"]},
+    {"id":"restaurant-017","jp":"アレルギーがあります","en":["I have an allergy"]},
+    {"id":"restaurant-018","jp":"{乾杯|かんぱい}","en":["cheers"]},
+    {"id":"restaurant-019","jp":"カードは{使|つか}えますか","en":["can I pay by card?"]},
+    {"id":"restaurant-020","jp":"{現金|げんきん}","en":["cash"]}
+  ]
+}

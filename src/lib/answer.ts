@@ -1,0 +1,86 @@
+import { toHiragana, toRomaji } from 'wanakana';
+
+const JP_STRIP = /[\s　、。，．,.!！?？・〜～「」『』（）()]/g;
+
+const vowelOf = (ch: string) => toRomaji(ch).slice(-1);
+
+/**
+ * Long vowels are written many ways (コーヒー, こーひー, こうひい, kōhī...). For comparison, drop ー
+ * and any vowel that only lengthens the one before it (ああ, いい, うう, ええ/えい, おお/おう).
+ */
+function collapseLongVowels(s: string): string {
+  const out: string[] = [];
+  for (const ch of s) {
+    if (ch === 'ー') continue;
+    const prev = out[out.length - 1];
+    if (prev && 'あいうえお'.includes(ch)) {
+      const pv = vowelOf(prev);
+      const v = vowelOf(ch);
+      if (pv === v || (pv === 'o' && v === 'u') || (pv === 'e' && v === 'i')) continue;
+    }
+    out.push(ch);
+  }
+  return out.join('');
+}
+
+/** Normalise a Japanese answer: full-width -> half-width, katakana/romaji -> hiragana, drop punctuation. */
+export function normalizeJp(s: string): string {
+  const cleaned = s.normalize('NFKC').toLowerCase().replace(/[āēīōū]/g, (m) => ({ ā: 'aa', ē: 'ee', ī: 'ii', ō: 'ou', ū: 'uu' })[m]!);
+  return collapseLongVowels(toHiragana(cleaned.replace(JP_STRIP, ''), { passRomaji: false }));
+}
+
+export function checkJp(input: string, accepted: string[]): boolean {
+  const got = normalizeJp(input);
+  if (!got) return false;
+  return accepted.some((a) => normalizeJp(a) === got);
+}
+
+export function normalizeEn(s: string): string {
+  return s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[^a-z0-9\s'-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(to|a|an|the) /, '')
+    .trim();
+}
+
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+/** Every accepted English form: each meaning, its "/" alternatives, with and without parentheticals. */
+export function englishForms(meanings: string[]): string[] {
+  const forms = new Set<string>();
+  for (const m of meanings) {
+    for (const part of m.split(/[\/;]/)) {
+      const n = normalizeEn(part);
+      if (n) forms.add(n);
+      const withParens = normalizeEn(part.replace(/[()]/g, ' '));
+      if (withParens) forms.add(withParens);
+    }
+  }
+  return [...forms];
+}
+
+export function checkEn(input: string, meanings: string[]): boolean {
+  const got = normalizeEn(input);
+  if (!got) return false;
+  return englishForms(meanings).some((form) => {
+    const allowed = form.length >= 8 ? 2 : form.length >= 5 ? 1 : 0;
+    return levenshtein(got, form) <= allowed;
+  });
+}
