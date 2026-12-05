@@ -4,7 +4,7 @@ import { Ruby } from '../components/Ruby';
 import { checkEn, checkJp, kanaPreview } from '../lib/answer';
 import { hasKanji, toPlain, toReading } from '../lib/furigana';
 import { speak } from '../lib/speech';
-import { Rating, type Grade } from '../lib/srs';
+import { Rating, reinsertPosition, type Grade } from '../lib/srs';
 import { recordAnswer } from '../lib/study';
 import type { StudyItem } from '../lib/srs';
 import type { WordRow } from '../lib/types';
@@ -15,7 +15,6 @@ interface QueueItem extends StudyItem {
 }
 
 const MAX_RETRIES = 3;
-const REINSERT_GAP = 4;
 
 export function Review({ items, title, onExit }: { items: StudyItem[]; title: string; onExit: () => void }) {
   const { wordsById, settings, refresh } = useApp();
@@ -71,7 +70,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
       if (item.attempt < MAX_RETRIES) {
         setQueue((q) => {
           const next = [...q];
-          next.splice(Math.min(pos + 1 + REINSERT_GAP, next.length), 0, { ...item, attempt: item.attempt + 1, isNew: false });
+          next.splice(reinsertPosition(next, pos, item.wordId), 0, { ...item, attempt: item.attempt + 1, isNew: false });
           return next;
         });
       }

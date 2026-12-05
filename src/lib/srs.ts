@@ -134,6 +134,94 @@ function idx(order: string[], id: string) {
   return i === -1 ? order.length : i;
 }
 
+/** Minimum number of cards between two cards of the same word, where the session allows it. */
+export const SIBLING_GAP = 4;
+
+/**
+ * Space out a word's cards (one per direction) so one doesn't give away the other, and show
+ * Japanese → English before English → Japanese. Otherwise keeps the given priority order.
+ */
+export function spreadSiblings(items: StudyItem[], gap = SIBLING_GAP): StudyItem[] {
+  // Within each word, hand its slots to its directions in DIRECTIONS order (recognition first).
+  const slots = new Map<string, number[]>();
+  items.forEach((it, i) => {
+    if (!slots.has(it.wordId)) slots.set(it.wordId, []);
+    slots.get(it.wordId)!.push(i);
+  });
+  const ordered = [...items];
+  for (const idxs of slots.values()) {
+    if (idxs.length < 2) continue;
+    const byDir = idxs.map((i) => items[i]).sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir));
+    idxs.forEach((pos, k) => (ordered[pos] = byDir[k]));
+  }
+  // Take the highest-priority card whose word hasn't been shown in the last `gap` cards. If there
+  // is none (e.g. a tiny session), take the one whose word was shown longest ago.
+  const pending = ordered;
+  const out: StudyItem[] = [];
+  const lastAt = new Map<string, number>();
+  const since = (it: StudyItem) => out.length - (lastAt.get(it.wordId) ?? -Infinity);
+  while (pending.length) {
+    let pick = pending.findIndex((it) => since(it) > gap);
+    if (pick === -1) pick = pending.reduce((best, it, i) => (since(it) > since(pending[best]) ? i : best), 0);
+    const [it] = pending.splice(pick, 1);
+    lastAt.set(it.wordId, out.length);
+    out.push(it);
+  }
+  return repairSpacing(out, gap);
+}
+
+/** Pairs of the same word that are `gap` or fewer cards apart, plus pairs in the wrong direction order. */
+function spacingProblems(list: StudyItem[], gap: number): number {
+  let n = 0;
+  const lastDir = new Map<string, number>();
+  for (let i = 0; i < list.length; i++) {
+    const { wordId, dir } = list[i];
+    for (let j = Math.max(0, i - gap); j < i; j++) if (list[j].wordId === wordId) n++;
+    const d = DIRECTIONS.indexOf(dir);
+    if ((lastDir.get(wordId) ?? -1) > d) n += 100;
+    lastDir.set(wordId, Math.max(d, lastDir.get(wordId) ?? -1));
+  }
+  return n;
+}
+
+/** The greedy pass can strand a pair near the end; move such cards to the nearest spot that fixes it. */
+function repairSpacing(list: StudyItem[], gap: number): StudyItem[] {
+  let cur = list;
+  let score = spacingProblems(cur, gap);
+  for (let round = 0; round < cur.length && score > 0; round++) {
+    let best: { list: StudyItem[]; score: number; dist: number } | null = null;
+    for (let i = 0; i < cur.length; i++) {
+      const rest = [...cur.slice(0, i), ...cur.slice(i + 1)];
+      for (let k = 0; k <= rest.length; k++) {
+        if (k === i) continue;
+        const cand = [...rest.slice(0, k), cur[i], ...rest.slice(k)];
+        const sc = spacingProblems(cand, gap);
+        const dist = Math.abs(k - i);
+        if (sc < score && (!best || sc < best.score || (sc === best.score && dist < best.dist))) best = { list: cand, score: sc, dist };
+      }
+    }
+    if (!best) break;
+    cur = best.list;
+    score = best.score;
+  }
+  return cur;
+}
+
+/**
+ * Where to put a missed card back into the session queue: about `after` cards later, nudged
+ * further back so it doesn't sit within `gap` cards of another card of the same word.
+ */
+export function reinsertPosition(queue: StudyItem[], current: number, wordId: string, after = 4, gap = 2): number {
+  for (let i = Math.min(current + 1 + after, queue.length); i <= queue.length; i++) {
+    let clash = false;
+    for (let j = Math.max(current + 1, i - gap); j < Math.min(queue.length, i + gap); j++) {
+      if (queue[j].wordId === wordId) clash = true;
+    }
+    if (!clash) return i;
+  }
+  return queue.length;
+}
+
 export interface SessionPlan {
   items: StudyItem[];
   dueCount: number;
@@ -160,20 +248,22 @@ export function buildReviewSession({ words, cards, settings, now }: BuildInput, 
   // Show all recognition cards of the new words before the recall/listening ones.
   newItems.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir));
 
-  return { items: [...items, ...newItems], dueCount: due.length, newCount: newWords.length };
+  return { items: spreadSiblings([...items, ...newItems]), dueCount: due.length, newCount: newWords.length };
 }
 
 /** Practise the weakest started cards regardless of due date. */
 export function buildWeakSession({ words, cards, settings, now }: BuildInput): StudyItem[] {
   const dirs = new Set(activeDirections(settings));
   const ok = new Set(studyableWords(words, settings).map((w) => w.id));
-  return cards
-    .filter((c) => ok.has(c.wordId) && dirs.has(c.dir) && c.fsrs.state !== State.New)
-    .map((c) => ({ c, w: weakness(c, now) }))
-    .filter(({ w }) => w > 0.25)
-    .sort((a, b) => b.w - a.w)
-    .slice(0, settings.sessionSize)
-    .map(({ c }) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
+  return spreadSiblings(
+    cards
+      .filter((c) => ok.has(c.wordId) && dirs.has(c.dir) && c.fsrs.state !== State.New)
+      .map((c) => ({ c, w: weakness(c, now) }))
+      .filter(({ w }) => w > 0.25)
+      .sort((a, b) => b.w - a.w)
+      .slice(0, settings.sessionSize)
+      .map(({ c }) => ({ wordId: c.wordId, dir: c.dir, isNew: false })),
+  );
 }
 
 /** Started words that have no card yet for a direction switched on later in settings. */

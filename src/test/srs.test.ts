@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, wordStatus } from '../lib/srs';
+import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, reinsertPosition, spreadSiblings, wordStatus, type StudyItem } from '../lib/srs';
 import { DEFAULT_SETTINGS, type Settings, type WordRow } from '../lib/types';
 
 const DAY = 86_400_000;
@@ -56,5 +56,50 @@ describe('trip mode', () => {
     let c = newCardRow('a', 'recognition', now);
     for (let i = 0; i < 5; i++) c = applyRating(c, Rating.Easy, s, c.due);
     expect(c.fsrs.scheduled_days).toBeLessThanOrEqual(maxIntervalFor(s, c.due) + 1);
+  });
+});
+
+describe('same word in both directions', () => {
+  const both: Settings = { ...DEFAULT_SETTINGS, newPerDay: 0 };
+  // 6 words studied together a while ago: each word's two cards end up with near-identical weakness
+  const words = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => word(id));
+  const cards = words.flatMap((w, i) =>
+    (['recall', 'recognition'] as const).map((dir) =>
+      applyRating(newCardRow(w.id, dir, now - 20 * DAY), i % 2 ? Rating.Good : Rating.Again, both, now - 20 * DAY),
+    ),
+  );
+
+  it('never puts a word right after itself and shows recognition before recall', () => {
+    const items = buildReviewSession({ words, cards, settings: both, now }, ['food']).items;
+    expect(items).toHaveLength(12);
+    for (let i = 1; i < items.length; i++) expect(items[i].wordId, `position ${i}`).not.toBe(items[i - 1].wordId);
+    for (const w of words) {
+      const rec = items.findIndex((it) => it.wordId === w.id && it.dir === 'recognition');
+      const rcl = items.findIndex((it) => it.wordId === w.id && it.dir === 'recall');
+      expect(rec).toBeLessThan(rcl);
+      expect(rcl - rec, `gap for ${w.id}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+});
+
+describe('spacing helpers', () => {
+  const it_ = (wordId: string, dir: StudyItem['dir'] = 'recognition'): StudyItem => ({ wordId, dir, isNew: false });
+
+  it('does its best when a session is too small to space fully', () => {
+    const out = spreadSiblings([it_('a', 'recall'), it_('a'), it_('b')]);
+    expect(out.map((i) => `${i.wordId}:${i.dir}`)).toEqual(['a:recognition', 'b:recognition', 'a:recall']);
+  });
+
+  it('keeps priority order when there are no siblings', () => {
+    const items = ['a', 'b', 'c'].map((w) => it_(w));
+    expect(spreadSiblings(items)).toEqual(items);
+  });
+
+  it('re-queues a missed card away from its twin', () => {
+    // just answered a (pos 0); a's recall card sits at index 5, where a plain "+4" would land next to it
+    const q = ['a', 'b', 'c', 'd', 'e', 'a', 'f', 'g', 'h'].map((w) => it_(w));
+    const at = reinsertPosition(q, 0, 'a');
+    expect(at).toBeGreaterThanOrEqual(7);
+    expect(reinsertPosition(['a', 'b'].map((w) => it_(w)), 0, 'a')).toBe(2);
   });
 });
