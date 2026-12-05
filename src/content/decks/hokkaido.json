@@ -1,0 +1,29 @@
+{
+  "id": "hokkaido",
+  "name": "Hokkaido Places & Food",
+  "icon": "🦀",
+  "order": 160,
+  "words": [
+    {"id":"hokkaido-001","jp":"{北海道|ほっかいどう}","en":["Hokkaido"]},
+    {"id":"hokkaido-002","jp":"{札幌|さっぽろ}","en":["Sapporo"]},
+    {"id":"hokkaido-003","jp":"{新千歳空港|しんちとせくうこう}","en":["New Chitose Airport"]},
+    {"id":"hokkaido-004","jp":"{小樽|おたる}","en":["Otaru"]},
+    {"id":"hokkaido-005","jp":"{旭川|あさひかわ}","en":["Asahikawa"]},
+    {"id":"hokkaido-006","jp":"{函館|はこだて}","en":["Hakodate"]},
+    {"id":"hokkaido-007","jp":"ニセコ","en":["Niseko"]},
+    {"id":"hokkaido-008","jp":"{富良野|ふらの}","en":["Furano"]},
+    {"id":"hokkaido-009","jp":"ルスツ","en":["Rusutsu"]},
+    {"id":"hokkaido-010","jp":"キロロ","en":["Kiroro"]},
+    {"id":"hokkaido-011","jp":"トマム","en":["Tomamu"]},
+    {"id":"hokkaido-012","jp":"{羊蹄山|ようていざん}","en":["Mount Yotei","Mt Yotei"]},
+    {"id":"hokkaido-013","jp":"{味噌|みそ}ラーメン","en":["miso ramen"],"note":"Sapporo's signature ramen."},
+    {"id":"hokkaido-014","jp":"スープカレー","en":["soup curry"]},
+    {"id":"hokkaido-015","jp":"ジンギスカン","en":["Genghis Khan (grilled lamb)","grilled lamb"]},
+    {"id":"hokkaido-016","jp":"{海鮮丼|かいせんどん}","en":["seafood rice bowl","seafood bowl"]},
+    {"id":"hokkaido-017","jp":"カニ","en":["crab"]},
+    {"id":"hokkaido-018","jp":"ウニ","en":["sea urchin","uni"]},
+    {"id":"hokkaido-019","jp":"イクラ","en":["salmon roe","ikura"],"note":"Usually written in katakana on menus. Don't confuse with いくら (how much?)."},
+    {"id":"hokkaido-020","jp":"ホタテ","en":["scallop"]},
+    {"id":"hokkaido-021","jp":"ソフトクリーム","en":["soft-serve ice cream","soft serve"]}
+  ]
+}

@@ -23,6 +23,10 @@
     {"id":"emergency-017","jp":"{地震|じしん}","en":["earthquake"]},
     {"id":"emergency-018","jp":"{火事|かじ}","en":["fire"]},
     {"id":"emergency-019","jp":"アレルギー","en":["allergy"]},
-    {"id":"emergency-020","jp":"{道|みち}に{迷|まよ}いました","en":["I'm lost"]}
+    {"id":"emergency-020","jp":"{道|みち}に{迷|まよ}いました","en":["I'm lost"]},
+    {"id":"emergency-021","jp":"{怪我|けが}","en":["injury","wound"]},
+    {"id":"emergency-022","jp":"{骨折|こっせつ}","en":["broken bone","fracture"]},
+    {"id":"emergency-023","jp":"{捻挫|ねんざ}","en":["sprain"]},
+    {"id":"emergency-024","jp":"{膝|ひざ}が{痛|いた}いです","en":["my knee hurts"]}
   ]
 }

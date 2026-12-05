@@ -13,7 +13,7 @@ yet or keeps getting wrong, not to words already known.
 | R3 | Skip words already known | ✅ deck "Sort" (triage) + FSRS intervals |
 | R4 | Hiragana shown above kanji | ✅ furigana on all kanji, setting: always / tap / never |
 | R5 | Type answers or flip-and-self-grade, chosen in settings | ✅ per direction |
-| R6 | Starter travel deck by category | ✅ 12 decks, 267 words |
+| R6 | Starter travel deck by category | ✅ 16 decks, 390 words (incl. skiing, winter weather, driving, Hokkaido) |
 | R7 | Add own words on the phone (single and bulk) | ✅ Words → Add / Bulk add, custom decks |
 | R8 | Add content from the PC via Claude without losing progress | ✅ deck JSON + stable ids + sync (see CLAUDE.md) |
 | R9 | App updates never reset progress/stats | ✅ versioned schema, settings defaults, update prompt |

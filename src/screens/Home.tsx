@@ -59,7 +59,7 @@ export function Home({ start, go }: { start: (items: StudyItem[], title: string)
         <h3>Drill weak words</h3>
         <p className="muted small">Practise the words you've been getting wrong or are about to forget, even if they're not due yet.</p>
         <button className="btn wide" disabled={!weak.length} onClick={() => start(weak, 'Weak words drill')}>
-          {weak.length ? `Drill ${weak.length} weak cards` : 'No weak words yet'}
+          {weak.length ? `Drill ${weak.length} weak card${weak.length === 1 ? '' : 's'}` : 'No weak words yet'}
         </button>
       </div>
 

@@ -23,6 +23,9 @@
     {"id":"restaurant-017","jp":"アレルギーがあります","en":["I have an allergy"]},
     {"id":"restaurant-018","jp":"{乾杯|かんぱい}","en":["cheers"]},
     {"id":"restaurant-019","jp":"カードは{使|つか}えますか","en":["can I pay by card?"]},
-    {"id":"restaurant-020","jp":"{現金|げんきん}","en":["cash"]}
+    {"id":"restaurant-020","jp":"{現金|げんきん}","en":["cash"]},
+    {"id":"restaurant-021","jp":"{居酒屋|いざかや}","en":["izakaya","Japanese pub"]},
+    {"id":"restaurant-022","jp":"{生|なま}ビール","en":["draft beer","draught beer"]},
+    {"id":"restaurant-023","jp":"{熱燗|あつかん}","en":["hot sake","warm sake"]}
   ]
 }
