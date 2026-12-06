@@ -1,0 +1,25 @@
+{
+  "id": "hotel-checkin",
+  "title": "Checking in at the hotel",
+  "icon": "🏨",
+  "order": 10,
+  "setting": "You arrive at your hotel in Niseko. The booking is under Smith.",
+  "words": ["hotel-004","hotel-013","hotel-003","hotel-006","hotel-009","hotel-015","emergency-014","time-010"],
+  "variants": [
+    {"nights":["{二泊|にはく}","two nights"],"floor":["{五階|ごかい}","5th"],"time":["{七時|しちじ}","7:00"]},
+    {"nights":["{三泊|さんぱく}","three nights"],"floor":["{八階|はちかい}","8th"],"time":["{六時半|ろくじはん}","6:30"]},
+    {"nights":["{四泊|よんぱく}","four nights"],"floor":["{三階|さんがい}","3rd"],"time":["{七時半|しちじはん}","7:30"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。","en":"Welcome."},
+    {"who":"you","jp":"こんにちは。チェックインをお{願|ねが}いします。","en":"Hello. I'd like to check in, please."},
+    {"who":"them","jp":"ご{予約|よやく}のお{名前|なまえ}をお{願|ねが}いします。","en":"May I have the name on the reservation?"},
+    {"who":"you","jp":"スミスです。[[nights]]で{予約|よやく}しています。","en":"It's Smith. I have a reservation for [[nights]]."},
+    {"who":"them","jp":"スミス{様|さま}ですね。パスポートを{見|み}せていただけますか。","en":"Mr/Ms Smith. May I see your passport?"},
+    {"who":"you","jp":"はい、どうぞ。","en":"Yes, here you are."},
+    {"who":"them","jp":"ありがとうございます。お{部屋|へや}は[[floor]]です。こちらが{鍵|かぎ}です。","en":"Thank you. Your room is on the [[floor]] floor. Here is your key."},
+    {"who":"you","jp":"{朝食|ちょうしょく}は{何時|なんじ}からですか。","en":"What time does breakfast start?"},
+    {"who":"them","jp":"[[time]]からです。{一階|いっかい}のレストランでどうぞ。","en":"From [[time]]. It's in the restaurant on the ground floor."},
+    {"who":"you","jp":"わかりました。ありがとうございます。","en":"Got it. Thank you."}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "shopping",
+  "name": "Shopping & Paying",
+  "icon": "🛍️",
+  "order": 60,
+  "sentences": [
+    {"id":"shopping-s01","parts":["これは","いくら","ですか。"],"en":"How [much] is this?","words":["shopping-002","shopping-005","numbers-015"],"gap":"いくら"},
+    {"id":"shopping-s02","parts":["{大丈夫|だいじょうぶ}です、","{見|み}ている","だけです。"],"en":"It's okay, I'm just [looking].","words":["shopping-013","essentials-011"],"gap":"{見|み}ている"},
+    {"id":"shopping-s03","parts":["これを","{試着|しちゃく}しても","いいですか。"],"en":"Can I [try] this on?","words":["shopping-009","shopping-002"],"gap":"{試着|しちゃく}"},
+    {"id":"shopping-s04","parts":["もう{少|すこ}し","{大|おお}きい","サイズは","ありますか。"],"en":"Do you have a slightly [bigger] size?","words":["adjectives-001","shopping-010"],"gap":"{大|おお}きい"},
+    {"id":"shopping-s05","parts":["これの","{他|ほか}の{色|いろ}は","ありますか。"],"en":"Do you have this in another [colour]?","words":["shopping-011"],"gap":"{色|いろ}"},
+    {"id":"shopping-s06","parts":["これは","{免税|めんぜい}に","できますか。"],"en":"Can this be [tax-free]?","words":["shopping-008"],"gap":"{免税|めんぜい}"},
+    {"id":"shopping-s07","parts":["{袋|ふくろ}は","{大丈夫|だいじょうぶ}","です。"],"en":"I don't need a [bag], thanks.","words":["shopping-006","essentials-011"],"gap":"{袋|ふくろ}"},
+    {"id":"shopping-s08","parts":["クレジットカードで","{払|はら}っても","いいですか。"],"en":"Can I [pay] by credit card?","words":["shopping-014","verbs-013"],"gap":"{払|はら}って"},
+    {"id":"shopping-s09","parts":["お{土産|みやげ}に","いい{物|もの}は","ありますか。"],"en":"Do you have anything good as a [souvenir]?","words":["shopping-012","adjectives-024"],"gap":"お{土産|みやげ}"},
+    {"id":"shopping-s10","parts":["{何時|なんじ}まで","{営業|えいぎょう}して","いますか。"],"en":"Until what time are you [open]?","words":["time-010","shopping-018"],"gap":"{営業|えいぎょう}"}
+  ]
+}

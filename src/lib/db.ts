@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { CardRow, ReviewLogRow, Settings, WordRow } from './types';
+import type { CardRow, PracticeCard, PracticeLog, ReviewLogRow, Settings, WordRow } from './types';
 import { withDefaults } from './types';
 
 /**
@@ -15,6 +15,8 @@ export class AppDB extends Dexie {
   cards!: Table<CardRow, string>;
   logs!: Table<ReviewLogRow, number>;
   kv!: Table<{ key: string; value: unknown }, string>;
+  practice!: Table<PracticeCard, string>;
+  practiceLogs!: Table<PracticeLog, number>;
 
   constructor(name = 'tango') {
     super(name);
@@ -23,6 +25,11 @@ export class AppDB extends Dexie {
       cards: 'id, wordId, dir, due',
       logs: '++id, cardId, wordId, at',
       kv: 'key',
+    });
+    // v2: sentence and conversation progress. Adds tables only; v1 data is untouched.
+    this.version(2).stores({
+      practice: 'id, kind, due',
+      practiceLogs: '++id, cardId, at',
     });
   }
 }

@@ -1,0 +1,24 @@
+{
+  "id": "lift-tickets",
+  "title": "Buying lift passes",
+  "icon": "🚡",
+  "order": 40,
+  "setting": "You're at the ticket window. It's windy today.",
+  "words": ["ski-009","ski-006","ski-011","ski-007","winter-009","ski-035","ski-021","directions-003"],
+  "variants": [
+    {"count":["{一枚|いちまい}","one"],"price":["{七千円|ななせんえん}","7,000 yen"]},
+    {"count":["{二枚|にまい}","two"],"price":["{一万四千円|いちまんよんせんえん}","14,000 yen"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"こんにちは。","en":"Hello."},
+    {"who":"you","jp":"{一日券|いちにちけん}を[[count]]ください。","en":"[[count]] one-day pass(es), please."},
+    {"who":"them","jp":"[[count]]で[[price]]です。","en":"That's [[price]] for [[count]]."},
+    {"who":"you","jp":"リフトは{何時|なんじ}までですか。","en":"Until what time do the lifts run?"},
+    {"who":"them","jp":"{午後|ごご}{四時|よじ}までです。ナイターは{八時|はちじ}までです。","en":"Until 4 p.m. Night skiing runs until 8."},
+    {"who":"you","jp":"ゴンドラは{動|うご}いていますか。","en":"Is the gondola running?"},
+    {"who":"them","jp":"すみません、{今日|きょう}は{強風|きょうふう}で{運休|うんきゅう}です。","en":"Sorry, it's not running today because of strong wind."},
+    {"who":"you","jp":"そうですか。{初心者|しょしんしゃ}コースはどこですか。","en":"I see. Where is the beginner course?"},
+    {"who":"them","jp":"あのリフトに{乗|の}って、{右|みぎ}です。","en":"Take that lift, and it's on the right."},
+    {"who":"you","jp":"ありがとうございます。","en":"Thank you."}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pharmacy",
+  "title": "At the pharmacy after a fall",
+  "icon": "💊",
+  "order": 100,
+  "setting": "You twisted your knee on the slopes and go to a pharmacy.",
+  "words": ["ski-031","emergency-024","emergency-008","emergency-003","emergency-019","essentials-011","emergency-002"],
+  "variants": [
+    {"allergy":["{卵|たまご}","eggs"]},
+    {"allergy":["ペニシリン","penicillin"]},
+    {"allergy":["そば","buckwheat"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。どうしましたか。","en":"Hello. What's the matter?"},
+    {"who":"you","jp":"スキーで{転|ころ}んで、{膝|ひざ}が{痛|いた}いです。","en":"I fell skiing and my knee hurts."},
+    {"who":"them","jp":"{腫|は}れていますか。","en":"Is it swollen?"},
+    {"who":"you","jp":"{少|すこ}し{腫|は}れています。","en":"It's a little swollen."},
+    {"who":"them","jp":"{湿布|しっぷ}と{痛|いた}み{止|ど}めがありますよ。","en":"We have pain-relief patches and painkillers."},
+    {"who":"you","jp":"アレルギーがありますが、この{薬|くすり}は{大丈夫|だいじょうぶ}ですか。","en":"I have an allergy. Is this medicine okay?"},
+    {"who":"them","jp":"{何|なん}のアレルギーですか。","en":"What are you allergic to?"},
+    {"who":"you","jp":"[[allergy]]のアレルギーです。","en":"I'm allergic to [[allergy]]."},
+    {"who":"them","jp":"それなら{大丈夫|だいじょうぶ}です。{痛|いた}みがひどかったら、{病院|びょういん}に{行|い}ってください。","en":"Then it's fine. If the pain gets bad, please go to a hospital."},
+    {"who":"you","jp":"わかりました。ありがとうございます。","en":"Understood. Thank you."}
+  ]
+}

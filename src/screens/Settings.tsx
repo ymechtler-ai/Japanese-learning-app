@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { db } from '../lib/db';
 import { exportBackup, importBackup } from '../lib/backup';
 import { hasJapaneseVoice, speak, speechAvailable } from '../lib/speech';
-import { DIRECTIONS, DIRECTION_LABEL, type AnswerMode, type Settings as S } from '../lib/types';
+import { DIRECTIONS, DIRECTION_LABEL, EXERCISES, EXERCISE_LABEL, type AnswerMode, type Settings as S } from '../lib/types';
 import { useApp } from '../state';
 
 declare const __BUILD_TIME__: string;
@@ -132,6 +132,39 @@ export function Settings() {
       </section>
 
       <section className="card">
+        <h3>Sentences</h3>
+        {EXERCISES.map((e) => (
+          <label className="check" key={e}>
+            <input
+              type="checkbox"
+              checked={settings.sentenceExercises[e]}
+              disabled={settings.sentenceExercises[e] && EXERCISES.filter((x) => settings.sentenceExercises[x]).length === 1}
+              onChange={(ev) => set('sentenceExercises', { ...settings.sentenceExercises, [e]: ev.target.checked })}
+            />
+            {EXERCISE_LABEL[e]}
+          </label>
+        ))}
+        <p className="muted small">Each sentence cycles through the ticked exercises, starting with reading it.</p>
+        <label>
+          New sentences per day: <b>{settings.newSentencesPerDay}</b>
+          <input type="range" min={0} max={20} step={1} value={settings.newSentencesPerDay} onChange={(e) => set('newSentencesPerDay', +e.target.value)} />
+        </label>
+        <label>
+          Sentences per session: <b>{settings.sentenceSessionSize}</b>
+          <input type="range" min={5} max={30} step={5} value={settings.sentenceSessionSize} onChange={(e) => set('sentenceSessionSize', +e.target.value)} />
+        </label>
+      </section>
+
+      <section className="card">
+        <h3>Conversations</h3>
+        <label className="check">
+          <input type="checkbox" checked={settings.showTheirText} onChange={(e) => set('showTheirText', e.target.checked)} />
+          Show the other person's words as text
+        </label>
+        <p className="muted small">Untick for listening practice: you hear them first and can tap to show the text.</p>
+      </section>
+
+      <section className="card">
         <h3>Audio</h3>
         <label className="check">
           <input type="checkbox" checked={settings.readAloudOnShow} onChange={(e) => set('readAloudOnShow', e.target.checked)} />
@@ -172,9 +205,11 @@ export function Settings() {
           className="btn small danger"
           onClick={async () => {
             if (!confirm('Erase ALL progress? Your added words are kept. Consider backing up first.')) return;
-            await db.transaction('rw', db.cards, db.logs, db.words, async () => {
+            await db.transaction('rw', [db.cards, db.logs, db.words, db.practice, db.practiceLogs], async () => {
               await db.cards.clear();
               await db.logs.clear();
+              await db.practice.clear();
+              await db.practiceLogs.clear();
               await db.words.toCollection().modify({ triaged: 0 });
             });
             await refresh();

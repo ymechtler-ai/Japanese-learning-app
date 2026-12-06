@@ -1,0 +1,18 @@
+{
+  "id": "directions",
+  "name": "Finding Your Way",
+  "icon": "🧭",
+  "order": 50,
+  "sentences": [
+    {"id":"directions-s01","parts":["すみません、","{駅|えき}は","どこですか。"],"en":"Excuse me, where is the [station]?","words":["essentials-005","transport-001","directions-002"],"gap":"{駅|えき}"},
+    {"id":"directions-s02","parts":["この{近|ちか}くに","コンビニは","ありますか。"],"en":"Is there a [convenience store] near here?","words":["directions-008","directions-017","verbs-022"],"gap":"コンビニ"},
+    {"id":"directions-s03","parts":["まっすぐ","{行|い}って、","{二|ふた}つ{目|め}の{角|かど}を","{右|みぎ}に{曲|ま}がってください。"],"en":"Go [straight], then turn right at the second corner.","words":["directions-005","verbs-001","directions-014","directions-003"],"gap":"まっすぐ"},
+    {"id":"directions-s04","parts":["{信号|しんごう}を","{左|ひだり}に","{曲|ま}がってください。"],"en":"Turn [left] at the traffic light.","words":["directions-015","directions-004"],"gap":"{左|ひだり}"},
+    {"id":"directions-s05","parts":["ここから","{遠|とお}い","ですか。"],"en":"Is it [far] from here?","words":["directions-009","adjectives-012"],"gap":"{遠|とお}い"},
+    {"id":"directions-s06","parts":["{歩|ある}いて","{何分|なんぷん}","ですか。"],"en":"How many minutes is it [on foot]?","words":["verbs-016","time-012"],"gap":"{歩|ある}いて"},
+    {"id":"directions-s07","parts":["{地図|ちず}で","{教|おし}えて","ください。"],"en":"Please show me on the [map].","words":["directions-012"],"gap":"{地図|ちず}"},
+    {"id":"directions-s08","parts":["すみません、","{道|みち}に","{迷|まよ}いました。"],"en":"Excuse me, I've lost my [way].","words":["emergency-020","directions-013"],"gap":"{道|みち}"},
+    {"id":"directions-s09","parts":["あそこの","{交番|こうばん}で","{聞|き}いてください。"],"en":"Please ask at the [police box] over there.","words":["directions-011","directions-016"],"gap":"{交番|こうばん}"},
+    {"id":"directions-s10","parts":["{神社|じんじゃ}は","この{道|みち}の","{先|さき}ですか。"],"en":"Is the [shrine] further along this road?","words":["directions-019","directions-013"],"gap":"{神社|じんじゃ}"}
+  ]
+}

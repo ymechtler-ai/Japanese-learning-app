@@ -1,0 +1,28 @@
+{
+  "id": "ramen-shop",
+  "title": "Ordering at a ramen shop",
+  "icon": "🍜",
+  "order": 20,
+  "setting": "Two of you walk into a busy ramen shop in Sapporo.",
+  "words": ["numbers-020","restaurant-005","hokkaido-013","restaurant-022","food-001","restaurant-006","restaurant-019","verbs-014"],
+  "variants": [
+    {"dish":["{味噌|みそ}ラーメン","miso ramen"],"price":["{二千四百円|にせんよんひゃくえん}","2,400 yen"]},
+    {"dish":["{塩|しお}ラーメン","salt ramen"],"price":["{二千二百円|にせんにひゃくえん}","2,200 yen"]},
+    {"dish":["{醤油|しょうゆ}ラーメン","soy sauce ramen"],"price":["{二千円|にせんえん}","2,000 yen"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ！{何名様|なんめいさま}ですか。","en":"Welcome! How many people?"},
+    {"who":"you","jp":"{二人|ふたり}です。","en":"Two people."},
+    {"who":"them","jp":"こちらへどうぞ。ご{注文|ちゅうもん}はお{決|き}まりですか。","en":"This way, please. Are you ready to order?"},
+    {"who":"you","jp":"おすすめは{何|なん}ですか。","en":"What do you recommend?"},
+    {"who":"them","jp":"[[dish]]が{人気|にんき}ですよ。","en":"The [[dish]] is popular."},
+    {"who":"you","jp":"じゃあ、[[dish]]を{二|ふた}つください。","en":"Then two [[dish]], please."},
+    {"who":"them","jp":"お{飲|の}み{物|もの}はいかがですか。","en":"Would you like something to drink?"},
+    {"who":"you","jp":"{生|なま}ビールを{一|ひと}つと、お{水|みず}をください。","en":"One draft beer and some water, please."},
+    {"who":"them","jp":"かしこまりました。","en":"Certainly."},
+    {"who":"you","jp":"すみません、お{会計|かいけい}をお{願|ねが}いします。","en":"Excuse me, the bill, please.","note":"Later, when you have finished eating."},
+    {"who":"them","jp":"[[price]]になります。","en":"That comes to [[price]]."},
+    {"who":"you","jp":"カードは{使|つか}えますか。","en":"Can I pay by card?"},
+    {"who":"them","jp":"はい、{使|つか}えます。","en":"Yes, you can."}
+  ]
+}

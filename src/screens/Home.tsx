@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
+import { buildSentenceSession, orderScenes, startedWordIds, type SentenceItem } from '../lib/practice';
 import { buildReviewSession, buildWeakSession, countIntroducedToday, dayKey, daysUntil, type StudyItem } from '../lib/srs';
 import { useApp } from '../state';
 import type { Tab } from '../App';
 
-export function Home({ start, go }: { start: (items: StudyItem[], title: string) => void; go: (t: Tab) => void }) {
-  const { words, cards, settings, deckOrder, cardsByWord } = useApp();
+export function Home({
+  start,
+  startSentences,
+  openConversations,
+  go,
+}: {
+  start: (items: StudyItem[], title: string) => void;
+  startSentences: (items: SentenceItem[]) => void;
+  openConversations: () => void;
+  go: (t: Tab) => void;
+}) {
+  const { words, cards, settings, deckOrder, cardsByWord, practice } = useApp();
   // Re-check once a minute so cards coming due (e.g. learning steps) show up without reopening.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -19,12 +30,17 @@ export function Home({ start, go }: { start: (items: StudyItem[], title: string)
   );
   const weak = useMemo(() => buildWeakSession({ words, cards, settings, now }), [words, cards, settings, now]);
   const left = daysUntil(settings.tripDate, now);
-  const started = cardsByWord.size;
+  const startedCount = cardsByWord.size;
   const reviewedToday = useMemo(() => {
     const today = dayKey(now);
     return cards.filter((c) => c.fsrs.last_review && dayKey(new Date(c.fsrs.last_review).getTime()) === today).length;
   }, [cards, now]);
   const active = words.filter((w) => !w.retired).length;
+  const started = useMemo(() => startedWordIds(cards), [cards]);
+  const sentencePlan = useMemo(() => buildSentenceSession(practice, started, settings, now), [practice, started, settings, now]);
+  const scenes = useMemo(() => orderScenes(practice, started, now), [practice, started, now]);
+  const scenesDue = scenes.filter((x) => x.card && x.card.due <= now).length;
+  const scenesNew = scenes.filter((x) => !x.card).length;
 
   return (
     <div className="screen">
@@ -70,12 +86,42 @@ export function Home({ start, go }: { start: (items: StudyItem[], title: string)
       </div>
 
       <div className="card">
+        <h3>💬 Sentences</h3>
+        <p className="muted small">
+          Real sentences for your trip, using words you've started: read them, fill the gap, build them, say them.
+        </p>
+        {sentencePlan.items.length > 0 ? (
+          <button className="btn wide" onClick={() => startSentences(sentencePlan.items)}>
+            Practise sentences · {sentencePlan.dueCount ? `${sentencePlan.dueCount} due` : ''}
+            {sentencePlan.dueCount && sentencePlan.newCount ? ', ' : ''}
+            {sentencePlan.newCount ? `${sentencePlan.newCount} new` : ''}
+          </button>
+        ) : (
+          <p className="small center">
+            {sentencePlan.available === 0 && sentencePlan.locked > 0
+              ? `🔒 ${sentencePlan.locked} sentences unlock as you start their words.`
+              : 'All caught up with sentences. 🎉'}
+          </p>
+        )}
+      </div>
+
+      <div className="card">
+        <h3>🗣️ Conversations</h3>
+        <p className="muted small">Role-play situations like checking in, ordering, renting skis or small talk on the chairlift.</p>
+        <button className="btn wide" onClick={openConversations}>
+          {scenesDue ? `${scenesDue} due · ` : ''}
+          {scenesNew ? `${scenesNew} new · ` : ''}
+          Open conversations
+        </button>
+      </div>
+
+      <div className="card">
         <h3>Already know some words?</h3>
         <p className="muted small">Quickly sort a deck's new words into “know it / shaky / new”, so you don't waste time on words you already know.</p>
         <button className="btn wide" onClick={() => go('decks')}>Sort decks</button>
       </div>
 
-      <p className="muted small center">{started} of {active} words started</p>
+      <p className="muted small center">{startedCount} of {active} words started</p>
     </div>
   );
 }

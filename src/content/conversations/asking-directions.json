@@ -1,0 +1,22 @@
+{
+  "id": "asking-directions",
+  "title": "Asking the way",
+  "icon": "🧭",
+  "order": 90,
+  "setting": "You're in Otaru looking for the station.",
+  "words": ["essentials-005","transport-001","directions-002","directions-005","verbs-016","directions-008","directions-017","directions-006"],
+  "variants": [
+    {"turn":["{二|ふた}つ{目|め}の{信号|しんごう}を{右|みぎ}","right at the second traffic light"],"mins":["{五分|ごふん}","five minutes"]},
+    {"turn":["{次|つぎ}の{角|かど}を{左|ひだり}","left at the next corner"],"mins":["{十分|じゅっぷん}","ten minutes"]}
+  ],
+  "turns": [
+    {"who":"you","jp":"すみません、{駅|えき}はどこですか。","en":"Excuse me, where is the station?"},
+    {"who":"them","jp":"{駅|えき}ですか。この{道|みち}をまっすぐ{行|い}って、[[turn]]です。","en":"The station? Go straight along this road, then turn [[turn]]."},
+    {"who":"you","jp":"{歩|ある}いて{何分|なんぷん}ぐらいですか。","en":"About how many minutes on foot?"},
+    {"who":"them","jp":"[[mins]]ぐらいですね。","en":"About [[mins]]."},
+    {"who":"you","jp":"この{近|ちか}くにコンビニはありますか。","en":"Is there a convenience store near here?"},
+    {"who":"them","jp":"はい、{駅|えき}の{前|まえ}にありますよ。","en":"Yes, there's one in front of the station."},
+    {"who":"you","jp":"ありがとうございます。","en":"Thank you."},
+    {"who":"them","jp":"どういたしまして。","en":"You're welcome."}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "hotel",
+  "name": "Hotel & Onsen",
+  "icon": "🏨",
+  "order": 20,
+  "sentences": [
+    {"id":"hotel-s01","parts":["スミスで","{予約|よやく}して","います。"],"en":"I have a [reservation] under Smith.","words":["hotel-013","restaurant-008"],"gap":"{予約|よやく}"},
+    {"id":"hotel-s02","parts":["チェックインを","お{願|ねが}い","します。"],"en":"I'd like to [check in], please.","words":["hotel-004","essentials-007"],"gap":"チェックイン"},
+    {"id":"hotel-s03","parts":["チェックアウトは","{何時|なんじ}","ですか。"],"en":"What time is [check-out]?","words":["hotel-005","time-010"],"gap":"チェックアウト"},
+    {"id":"hotel-s04","parts":["{荷物|にもつ}を","{預|あず}かって","もらえますか。"],"en":"Can you hold my [luggage]?","words":["hotel-007","hotel-008"],"gap":"{荷物|にもつ}"},
+    {"id":"hotel-s05","parts":["{朝食|ちょうしょく}は","{何時|なんじ}から","ですか。"],"en":"From what time is [breakfast]?","words":["hotel-009","time-010"],"gap":"{朝食|ちょうしょく}"},
+    {"id":"hotel-s06","parts":["{部屋|へや}の","{鍵|かぎ}を","なくしました。"],"en":"I lost my room [key].","words":["hotel-003","hotel-006"],"gap":"{鍵|かぎ}"},
+    {"id":"hotel-s07","parts":["タオルを","もう{一|ひと}つ","ください。"],"en":"One more [towel], please.","words":["hotel-012","numbers-016"],"gap":"タオル"},
+    {"id":"hotel-s08","parts":["{温泉|おんせん}は","{何階|なんがい}","ですか。"],"en":"Which floor is the [hot spring] on?","words":["hotel-010","hotel-015"],"gap":"{温泉|おんせん}"},
+    {"id":"hotel-s09","parts":["{露天風呂|ろてんぶろ}は","{夜|よる}も","{入|はい}れますか。"],"en":"Can I use the [outdoor bath] at night too?","words":["hotel-019","time-007"],"gap":"{露天風呂|ろてんぶろ}"},
+    {"id":"hotel-s10","parts":["{浴衣|ゆかた}の","サイズを","{変|か}えたいです。"],"en":"I'd like to change the size of my [yukata].","words":["hotel-018","shopping-010"],"gap":"{浴衣|ゆかた}"},
+    {"id":"hotel-s11","parts":["{貸切風呂|かしきりぶろ}を","{予約|よやく}","できますか。"],"en":"Can I book the [private bath]?","words":["hotel-020","restaurant-008"],"gap":"{貸切風呂|かしきりぶろ}"}
+  ]
+}

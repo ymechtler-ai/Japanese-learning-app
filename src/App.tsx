@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { Decks } from './screens/Decks';
 import { Home } from './screens/Home';
+import { Conversations } from './screens/Conversations';
 import { Review } from './screens/Review';
+import { SentenceSession } from './screens/Sentences';
 import { Settings } from './screens/Settings';
 import { Stats } from './screens/Stats';
 import { Words } from './screens/Words';
 import type { StudyItem } from './lib/srs';
+import type { SentenceItem } from './lib/practice';
 import { AppProvider } from './state';
 
 export type Tab = 'home' | 'decks' | 'words' | 'stats' | 'settings';
@@ -23,6 +26,8 @@ let updateSW: ((reload?: boolean) => Promise<void>) | undefined;
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [session, setSession] = useState<{ items: StudyItem[]; title: string; key: number } | null>(null);
+  const [sentences, setSentences] = useState<{ items: SentenceItem[]; key: number } | null>(null);
+  const [convos, setConvos] = useState(false);
   const [deckFilter, setDeckFilter] = useState('');
   const [needRefresh, setNeedRefresh] = useState(false);
 
@@ -44,6 +49,10 @@ export default function App() {
     <AppProvider>
       {session ? (
         <Review key={session.key} items={session.items} title={session.title} onExit={() => setSession(null)} />
+      ) : sentences ? (
+        <SentenceSession key={sentences.key} items={sentences.items} onExit={() => setSentences(null)} />
+      ) : convos ? (
+        <Conversations onExit={() => setConvos(false)} />
       ) : (
         <>
           {needRefresh && (
@@ -53,7 +62,14 @@ export default function App() {
             </div>
           )}
           <main>
-            {tab === 'home' && <Home start={(items, title) => setSession({ items, title, key: Date.now() })} go={setTab} />}
+            {tab === 'home' && (
+              <Home
+                start={(items, title) => setSession({ items, title, key: Date.now() })}
+                startSentences={(items) => setSentences({ items, key: Date.now() })}
+                openConversations={() => setConvos(true)}
+                go={setTab}
+              />
+            )}
             {tab === 'decks' && <Decks browse={(d) => { setDeckFilter(d); setTab('words'); }} />}
             {tab === 'words' && <Words deckFilter={deckFilter} setDeckFilter={setDeckFilter} />}
             {tab === 'stats' && <Stats />}

@@ -1,0 +1,27 @@
+{
+  "id": "chairlift-chat",
+  "title": "Small talk on the chairlift",
+  "icon": "🚠",
+  "order": 50,
+  "setting": "You share a chairlift with a friendly local skier.",
+  "words": ["adjectives-008","winter-001","verbs-002","hokkaido-001","essentials-013","ski-005","ski-024","ski-022","adjectives-016"],
+  "variants": [
+    {"country":["オーストラリア","Australia"]},
+    {"country":["アメリカ","the US"]},
+    {"country":["イギリス","the UK"]},
+    {"country":["カナダ","Canada"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"こんにちは。{今日|きょう}は{寒|さむ}いですね。","en":"Hello. It's cold today, isn't it?"},
+    {"who":"you","jp":"そうですね。でも、{雪|ゆき}がいいですね。","en":"It is. But the snow is good."},
+    {"who":"them","jp":"どこから{来|き}ましたか。","en":"Where are you from?"},
+    {"who":"you","jp":"[[country]]から{来|き}ました。","en":"I'm from [[country]].","note":"Use your own country."},
+    {"who":"them","jp":"{北海道|ほっかいどう}は{初|はじ}めてですか。","en":"Is this your first time in Hokkaido?"},
+    {"who":"you","jp":"はい、{初|はじ}めてです。{日本語|にほんご}を{少|すこ}し{勉強|べんきょう}しています。","en":"Yes, it's my first time. I'm studying a little Japanese."},
+    {"who":"them","jp":"{日本語|にほんご}が{上手|じょうず}ですね！","en":"Your Japanese is good!"},
+    {"who":"you","jp":"いいえ、まだまだです。どのコースがおすすめですか。","en":"No, I've still got a long way to go. Which run do you recommend?"},
+    {"who":"them","jp":"{山頂|さんちょう}からの{中級|ちゅうきゅう}コースがいいですよ。パウダーが{最高|さいこう}です。","en":"The intermediate run from the summit is good. The powder is amazing."},
+    {"who":"you","jp":"ありがとうございます。{行|い}ってみます。","en":"Thanks. I'll give it a try."},
+    {"who":"them","jp":"{楽|たの}しんでください！","en":"Have fun!"}
+  ]
+}

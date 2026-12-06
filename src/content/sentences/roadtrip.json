@@ -1,0 +1,19 @@
+{
+  "id": "roadtrip",
+  "name": "Road Trip",
+  "icon": "🚗",
+  "order": 90,
+  "sentences": [
+    {"id":"roadtrip-s01","parts":["レンタカーを","{予約|よやく}して","います。"],"en":"I've reserved a [rental car].","words":["driving-002","restaurant-008"],"gap":"レンタカー"},
+    {"id":"roadtrip-s02","parts":["{国際運転免許証|こくさいうんてんめんきょしょう}は","これ","です。"],"en":"Here's my [international driving permit].","words":["driving-004","shopping-002"],"gap":"{国際運転免許証|こくさいうんてんめんきょしょう}"},
+    {"id":"roadtrip-s03","parts":["スタッドレスタイヤと","チェーンは","ありますか。"],"en":"Does it have [winter tyres] and chains?","words":["driving-030","driving-031"],"gap":"スタッドレスタイヤ"},
+    {"id":"roadtrip-s04","parts":["レギュラー、","{満|まん}タンで","お{願|ねが}いします。"],"en":"Regular, [full tank], please.","words":["driving-008","driving-009"],"gap":"{満|まん}タン"},
+    {"id":"roadtrip-s05","parts":["この{近|ちか}くに","ガソリンスタンドは","ありますか。"],"en":"Is there a [petrol station] nearby?","words":["driving-006","directions-008"],"gap":"ガソリンスタンド"},
+    {"id":"roadtrip-s06","parts":["{駐車場|ちゅうしゃじょう}は","{無料|むりょう}","ですか。"],"en":"Is the [car park] free?","words":["driving-011"],"gap":"{駐車場|ちゅうしゃじょう}"},
+    {"id":"roadtrip-s07","parts":["{雪|ゆき}で","{道|みち}が","{通行止|つうこうど}めです。"],"en":"The road is [closed] because of snow.","words":["winter-001","directions-013","driving-023"],"gap":"{通行止|つうこうど}め"},
+    {"id":"roadtrip-s08","parts":["{凍結|とうけつ}しているので、","ゆっくり","{運転|うんてん}します。"],"en":"It's [icy], so I'll drive slowly.","words":["winter-013","driving-003"],"gap":"{凍結|とうけつ}"},
+    {"id":"roadtrip-s09","parts":["{高速道路|こうそくどうろ}で","ニセコまで","{何時間|なんじかん}ですか。"],"en":"How many hours is it to Niseko on the [expressway]?","words":["driving-013","hokkaido-007"],"gap":"{高速道路|こうそくどうろ}"},
+    {"id":"roadtrip-s10","parts":["{次|つぎ}の{道|みち}の{駅|えき}で","{休憩|きゅうけい}","しましょう。"],"en":"Let's take a [break] at the next roadside station.","words":["driving-034","ski-039"],"gap":"{休憩|きゅうけい}"},
+    {"id":"roadtrip-s11","parts":["{鹿|しか}に","{気|き}をつけて","ください。"],"en":"Watch out for [deer].","words":["driving-036"],"gap":"{鹿|しか}"}
+  ]
+}

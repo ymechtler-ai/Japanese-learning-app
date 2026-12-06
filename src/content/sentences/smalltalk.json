@@ -1,0 +1,19 @@
+{
+  "id": "smalltalk",
+  "name": "Small Talk",
+  "icon": "🙂",
+  "order": 120,
+  "sentences": [
+    {"id":"smalltalk-s01","parts":["すみません、","どこから","{来|き}ましたか。"],"en":"Excuse me, [where] are you from?","words":["directions-001","verbs-002"],"gap":"どこ"},
+    {"id":"smalltalk-s02","parts":["{私|わたし}は","カナダから","{来|き}ました。"],"en":"I'm from Canada.","words":["verbs-002"],"note":"Swap in your own country: オーストラリア, アメリカ, イギリス..."},
+    {"id":"smalltalk-s03","parts":["{北海道|ほっかいどう}は","{初|はじ}めて","ですか。"],"en":"Is this your first time in [Hokkaido]?","words":["hokkaido-001"],"gap":"{北海道|ほっかいどう}"},
+    {"id":"smalltalk-s04","parts":["スキーと","スノーボード、","どちらが","{好|す}きですか。"],"en":"Which do you like better, skiing or [snowboarding]?","words":["ski-001","ski-002"],"gap":"スノーボード"},
+    {"id":"smalltalk-s05","parts":["ここの","ゲレンデは","{最高|さいこう}ですね。"],"en":"The [slopes] here are amazing, aren't they?","words":["ski-004"],"gap":"ゲレンデ"},
+    {"id":"smalltalk-s06","parts":["{日本語|にほんご}が","{上手|じょうず}","ですね。"],"en":"Your [Japanese] is good!","words":["essentials-013"],"gap":"{日本語|にほんご}","note":"What people often say. Reply: いいえ、まだまだです。"},
+    {"id":"smalltalk-s07","parts":["いいえ、","まだまだ","です。"],"en":"No, I've still got a long way to go.","words":["essentials-010"]},
+    {"id":"smalltalk-s08","parts":["{日本|にほん}の","{食|た}べ{物|もの}が","{大好|だいす}きです。"],"en":"I love Japanese [food].","words":["verbs-004"],"gap":"{食|た}べ{物|もの}"},
+    {"id":"smalltalk-s09","parts":["{写真|しゃしん}を","{撮|と}りましょうか。"],"en":"Shall I [take] a photo for you?","words":["verbs-021"],"gap":"{撮|と}り"},
+    {"id":"smalltalk-s10","parts":["とても","{楽|たの}しかった","です。"],"en":"It was a lot of [fun].","words":["adjectives-016"],"gap":"{楽|たの}しかった"},
+    {"id":"smalltalk-s11","parts":["また","どこかで","{会|あ}いましょう。"],"en":"Let's meet again somewhere.","words":[]}
+  ]
+}

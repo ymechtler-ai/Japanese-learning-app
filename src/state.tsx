@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { db, getSettings, saveSettings } from './lib/db';
 import { allDecks, syncBuiltinContent, type DeckMeta } from './lib/content';
-import type { CardRow, Settings, WordRow } from './lib/types';
+import type { CardRow, PracticeCard, Settings, WordRow } from './lib/types';
 
 interface AppData {
   words: WordRow[];
@@ -9,6 +9,9 @@ interface AppData {
   cards: CardRow[];
   cardsByWord: Map<string, CardRow[]>;
   settings: Settings;
+  /** Sentence and conversation progress. */
+  practice: PracticeCard[];
+  practiceById: Map<string, PracticeCard>;
   decks: DeckMeta[];
   deckOrder: string[];
   refresh: () => Promise<void>;
@@ -24,12 +27,12 @@ export function useApp(): AppData {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<{ words: WordRow[]; cards: CardRow[]; settings: Settings } | null>(null);
+  const [state, setState] = useState<{ words: WordRow[]; cards: CardRow[]; settings: Settings; practice: PracticeCard[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [words, cards, settings] = await Promise.all([db.words.toArray(), db.cards.toArray(), getSettings()]);
-    setState({ words, cards, settings });
+    const [words, cards, settings, practice] = await Promise.all([db.words.toArray(), db.cards.toArray(), getSettings(), db.practice.toArray()]);
+    setState({ words, cards, settings, practice });
   }, []);
 
   useEffect(() => {
@@ -72,7 +75,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cardsByWord.get(c.wordId)!.push(c);
     }
     const decks = allDecks(state.settings);
-    return { ...state, wordsById, cardsByWord, decks, deckOrder: decks.map((d) => d.id), refresh, updateSettings };
+    const practiceById = new Map(state.practice.map((c) => [c.id, c]));
+    return { ...state, wordsById, cardsByWord, practiceById, decks, deckOrder: decks.map((d) => d.id), refresh, updateSettings };
   }, [state, refresh, updateSettings]);
 
   if (error) return <div className="center-msg">Something went wrong loading your data: {error}</div>;

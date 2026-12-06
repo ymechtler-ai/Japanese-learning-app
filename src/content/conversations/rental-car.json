@@ -1,0 +1,25 @@
+{
+  "id": "rental-car",
+  "title": "Picking up the rental car",
+  "icon": "🚗",
+  "order": 70,
+  "setting": "You've landed at New Chitose Airport and go to the rental car desk.",
+  "words": ["driving-002","driving-005","driving-004","driving-032","driving-030","driving-031","driving-007","driving-009","time-009"],
+  "variants": [
+    {"day":["{金曜日|きんようび}","Friday"]},
+    {"day":["{日曜日|にちようび}","Sunday"]},
+    {"day":["{来週|らいしゅう}の{月曜日|げつようび}","Monday next week"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。ご{予約|よやく}のお{名前|なまえ}は？","en":"Welcome. The name on the reservation?"},
+    {"who":"you","jp":"スミスです。レンタカーを{予約|よやく}しています。","en":"It's Smith. I've reserved a rental car."},
+    {"who":"them","jp":"{免許証|めんきょしょう}と{国際運転免許証|こくさいうんてんめんきょしょう}をお{願|ねが}いします。","en":"Your licence and international driving permit, please."},
+    {"who":"you","jp":"はい、どうぞ。","en":"Here you are."},
+    {"who":"them","jp":"お{車|くるま}は{四駆|よんく}で、スタッドレスタイヤです。","en":"The car is four-wheel drive with winter tyres."},
+    {"who":"you","jp":"チェーンもありますか。","en":"Are there chains too?"},
+    {"who":"them","jp":"はい、トランクに{入|はい}っています。","en":"Yes, they're in the boot."},
+    {"who":"you","jp":"ガソリンは{満|まん}タンで{返|かえ}しますか。","en":"Do I return it with a full tank?"},
+    {"who":"them","jp":"はい、{満|まん}タンでお{願|ねが}いします。ご{返却|へんきゃく}は[[day]]の{午後|ごご}{五時|ごじ}までです。","en":"Yes, full please. Please return it by 5 p.m. on [[day]]."},
+    {"who":"you","jp":"わかりました。ありがとうございます。","en":"Understood. Thank you."}
+  ]
+}

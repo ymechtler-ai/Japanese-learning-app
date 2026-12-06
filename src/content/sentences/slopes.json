@@ -1,0 +1,21 @@
+{
+  "id": "slopes",
+  "name": "On the Slopes",
+  "icon": "⛷️",
+  "order": 70,
+  "sentences": [
+    {"id":"slopes-s01","parts":["{一日券|いちにちけん}を","{二枚|にまい}","ください。"],"en":"Two [one-day passes], please.","words":["ski-009"],"gap":"{一日券|いちにちけん}"},
+    {"id":"slopes-s02","parts":["リフトは","{何時|なんじ}まで","ですか。"],"en":"Until what time do the [lifts] run?","words":["ski-006","ski-011","time-010"],"gap":"リフト"},
+    {"id":"slopes-s03","parts":["{板|いた}と","ブーツを","{借|か}りたいです。"],"en":"I'd like to rent [skis] and boots.","words":["ski-014","ski-015","ski-013"],"gap":"{板|いた}"},
+    {"id":"slopes-s04","parts":["ブーツの","サイズは","{二十八|にじゅうはち}センチです。"],"en":"My [boot] size is 28 cm.","words":["ski-015","shopping-010"],"gap":"ブーツ"},
+    {"id":"slopes-s05","parts":["{初心者|しょしんしゃ}","コースは","どこですか。"],"en":"Where is the [beginner] course?","words":["ski-021","ski-005","directions-002"],"gap":"{初心者|しょしんしゃ}"},
+    {"id":"slopes-s06","parts":["{山頂|さんちょう}まで","ゴンドラで","{行|い}けますか。"],"en":"Can I get to the [summit] by gondola?","words":["ski-024","ski-007","verbs-001"],"gap":"{山頂|さんちょう}"},
+    {"id":"slopes-s07","parts":["{今日|きょう}は","パウダースノーが","{最高|さいこう}です。"],"en":"The [powder snow] is amazing today.","words":["time-001","ski-028"],"gap":"パウダースノー"},
+    {"id":"slopes-s08","parts":["そのコースは","{急|きゅう}な{斜面|しゃめん}が","ありますか。"],"en":"Does that run have [steep slopes]?","words":["ski-026","ski-005"],"gap":"{急|きゅう}な{斜面|しゃめん}"},
+    {"id":"slopes-s09","parts":["コース{外|がい}は","{立入禁止|たちいりきんし}","です。"],"en":"[Off-piste] is no entry.","words":["ski-033","ski-032"],"gap":"コース{外|がい}"},
+    {"id":"slopes-s10","parts":["{強風|きょうふう}で","ゴンドラが","{運休|うんきゅう}です。"],"en":"The gondola isn't running because of the [strong wind].","words":["winter-009","ski-007","ski-035"],"gap":"{強風|きょうふう}"},
+    {"id":"slopes-s11","parts":["スキースクールを","{予約|よやく}","したいです。"],"en":"I'd like to book [ski school].","words":["ski-036","restaurant-008"],"gap":"スキースクール"},
+    {"id":"slopes-s12","parts":["{乾燥室|かんそうしつ}は","どこに","ありますか。"],"en":"Where is the [drying room]?","words":["ski-038"],"gap":"{乾燥室|かんそうしつ}"},
+    {"id":"slopes-s13","parts":["{転|ころ}んで、","{膝|ひざ}が","{痛|いた}いです。"],"en":"I [fell] and my knee hurts.","words":["ski-031","emergency-024"],"gap":"{転|ころ}んで"}
+  ]
+}

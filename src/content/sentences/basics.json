@@ -1,0 +1,18 @@
+{
+  "id": "basics",
+  "name": "Getting By",
+  "icon": "💬",
+  "order": 10,
+  "sentences": [
+    {"id":"basics-s01","parts":["すみません、","{英語|えいご}を","{話|はな}せますか。"],"en":"Excuse me, can you speak [English]?","words":["essentials-005","essentials-014","essentials-015","verbs-015"],"gap":"{英語|えいご}"},
+    {"id":"basics-s02","parts":["ゆっくり","{話|はな}して","ください。"],"en":"Please [speak] slowly.","words":["verbs-015","essentials-017"],"gap":"{話|はな}して"},
+    {"id":"basics-s03","parts":["{日本語|にほんご}が","{少|すこ}し","{分|わ}かります。"],"en":"I understand a little [Japanese].","words":["essentials-013","verbs-012"],"gap":"{日本語|にほんご}"},
+    {"id":"basics-s04","parts":["すみません、","よく","{分|わ}かりません。"],"en":"Sorry, I don't really [understand].","words":["essentials-005","essentials-012"],"gap":"{分|わ}かりません"},
+    {"id":"basics-s05","parts":["すみません、","トイレは","どこですか。"],"en":"Excuse me, where is the [toilet]?","words":["essentials-005","essentials-023","directions-002"],"gap":"トイレ"},
+    {"id":"basics-s06","parts":["ありがとうございます、","{大丈夫|だいじょうぶ}","です。"],"en":"Thank you, but I'm [fine].","words":["essentials-004","essentials-011"],"gap":"{大丈夫|だいじょうぶ}"},
+    {"id":"basics-s07","parts":["ここで","{写真|しゃしん}を","{撮|と}っても","いいですか。"],"en":"May I [take] a photo here?","words":["directions-009","verbs-021"],"gap":"{撮|と}って"},
+    {"id":"basics-s08","parts":["{名前|なまえ}は","ここに","{書|か}きますか。"],"en":"Do I write my [name] here?","words":["essentials-022","directions-009"],"gap":"{名前|なまえ}"},
+    {"id":"basics-s09","parts":["もう{一度|いちど}","お{願|ねが}いします。"],"en":"Once more, please.","words":["essentials-016"]},
+    {"id":"basics-s10","parts":["どうも","ありがとう","ございました。"],"en":"Thank you very much (for what you did).","words":["essentials-004"]}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "health",
+  "name": "Health & Help",
+  "icon": "🚑",
+  "order": 100,
+  "sentences": [
+    {"id":"health-s01","parts":["{医者|いしゃ}を","{呼|よ}んで","ください。"],"en":"Please call a [doctor].","words":["emergency-005"],"gap":"{医者|いしゃ}"},
+    {"id":"health-s02","parts":["{救急車|きゅうきゅうしゃ}を","{呼|よ}んで","ください！"],"en":"Call an [ambulance]!","words":["emergency-006"],"gap":"{救急車|きゅうきゅうしゃ}"},
+    {"id":"health-s03","parts":["スキーで","{足|あし}を","{怪我|けが}しました。"],"en":"I [injured] my leg skiing.","words":["ski-001","emergency-021"],"gap":"{怪我|けが}"},
+    {"id":"health-s04","parts":["{骨折|こっせつ}して","いるかも","しれません。"],"en":"It might be [broken].","words":["emergency-022"],"gap":"{骨折|こっせつ}"},
+    {"id":"health-s05","parts":["{近|ちか}くに","{薬局|やっきょく}は","ありますか。"],"en":"Is there a [pharmacy] nearby?","words":["directions-008","emergency-004"],"gap":"{薬局|やっきょく}"},
+    {"id":"health-s06","parts":["{頭|あたま}が{痛|いた}いので、","{薬|くすり}を","ください。"],"en":"I have a headache. Could I have some [medicine]?","words":["emergency-009","emergency-003"],"gap":"{薬|くすり}"},
+    {"id":"health-s07","parts":["{卵|たまご}の","アレルギーが","あります。"],"en":"I have an egg [allergy].","words":["food-012","emergency-019"],"gap":"アレルギー"},
+    {"id":"health-s08","parts":["{電車|でんしゃ}で","{財布|さいふ}を","なくしました。"],"en":"I lost my [wallet] on the train.","words":["transport-002","emergency-013"],"gap":"{財布|さいふ}"},
+    {"id":"health-s09","parts":["{昨日|きのう}から","{熱|ねつ}が","あります。"],"en":"I've had a [fever] since yesterday.","words":["time-003","emergency-011"],"gap":"{熱|ねつ}"},
+    {"id":"health-s10","parts":["{英語|えいご}を{話|はな}せる","{医者|いしゃ}は","いますか。"],"en":"Is there a doctor who can speak [English]?","words":["essentials-014","emergency-005","verbs-023"],"gap":"{英語|えいご}"}
+  ]
+}

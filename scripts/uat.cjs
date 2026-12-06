@@ -287,6 +287,134 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await ctx.close();
   }
 
+  // ---------- Sentences: all four exercises ----------
+  {
+    const { ctx, p } = await fresh();
+    const path = require('path');
+    const dir = path.join(__dirname, '..', 'src', 'content', 'sentences');
+    const sentences = fs.readdirSync(dir).flatMap((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).sentences);
+    const plainEn = (en) => en.replace(/\[([^\]]*)\]/g, '$1');
+    const plain = (m) => m.replace(/\{([^|}]+)\|[^}]+\}/g, '$1');
+    const reading = (m) => m.replace(/\{([^|}]+)\|([^}]+)\}/g, '$2');
+    // every word started (so every sentence is unlocked); 駅 also has an English -> Japanese card
+    const words = await db(p, 'words');
+    const now = Date.now();
+    const mk = (id, dir) => ({ id: `${id}|${dir}`, wordId: id, dir, fsrs: { due: new Date(now + 9e8), stability: 10, difficulty: 5, elapsed_days: 1, scheduled_days: 10, learning_steps: 0, reps: 2, lapses: 0, state: 2, last_review: new Date(now - 864e5) }, due: now + 9e8, introducedAt: now - 5 * 864e5, lastCorrect: 1 });
+    await dbPut(p, 'cards', [...words.map((w) => mk(w.id, 'recognition')), mk('transport-001', 'recall')]);
+    // three sentences already met 1, 2 and 3 times -> fill the gap, build, say; plus new ones -> read
+    const seeded = { 'directions-s01': 1, 'slopes-s02': 2, 'hotel-s03': 3 };
+    await dbPut(p, 'practice', Object.entries(seeded).map(([id, reps]) => ({ id: `s:${id}`, kind: 'sentence', fsrs: { due: new Date(now - 1000), stability: 2, difficulty: 5, elapsed_days: 2, scheduled_days: 2, learning_steps: 0, reps, lapses: 0, state: 2, last_review: new Date(now - 2 * 864e5) }, due: now - 1000, introducedAt: now - 5 * 864e5, lastCorrect: 1 })));
+    await settingsSet(p, { newSentencesPerDay: 2 });
+    await tab(p, 'Study');
+    const btn = p.getByRole('button', { name: /Practise sentences/ });
+    check('Sentences', 'home offers due + new sentences', /3 due, 2 new/.test(await btn.innerText()), await btn.innerText());
+    await btn.click();
+    const seen = {}; let gapMissed = false;
+    for (let i = 0; i < 20; i++) {
+      await p.locator('h1:has-text("Sentences done"), .sentence-card').first().waitFor();
+      if (await p.getByText('Sentences done').isVisible()) break;
+      const counter = await p.locator('.review-top .small').innerText();
+      const ex = await p.locator('.sentence-card .pill').last().innerText();
+      seen[ex] = (seen[ex] ?? 0) + 1;
+      if (ex === 'Read & understand') {
+        await p.getByRole('button', { name: 'Show meaning' }).click();
+        const shown = await p.locator('.answer .meaning').innerText();
+        check('Sentences', 'read & understand: shows the meaning and the words used', sentences.some((x) => plainEn(x.en) === shown) && (await p.locator('.answer .related').isVisible()), shown);
+        await p.getByRole('button', { name: 'Got it' }).click();
+      } else if (ex === 'Say it aloud') {
+        const en = await p.locator('.sentence-card .en-prompt').innerText();
+        await p.getByRole('button', { name: 'Compare' }).click();
+        const s = sentences.find((x) => plainEn(x.en) === en);
+        const jp = (await p.locator('.answer .jp-sentence').evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent; })).replace(/\s/g, '');
+        check('Sentences', 'say it aloud: English prompt, then the Japanese to compare', s && jp === plain(s.parts.join('')), `${en} -> ${jp}`);
+        await p.getByRole('button', { name: 'Got it' }).click();
+      } else if (ex === 'Fill the gap') {
+        const en = (await p.locator('.sentence-card .en-sentence').innerText()).trim();
+        const s = sentences.find((x) => plainEn(x.en) === en);
+        const romaji = require('wanakana').toRomaji(reading(s.gap));
+        await p.locator('.answer-form input').fill(romaji);
+        const blank = await p.locator('.gap-blank').innerText();
+        await p.getByRole('button', { name: 'Check' }).click();
+        check('Sentences', 'fill the gap: romaji answer previewed and accepted', (await p.getByText('✓ Correct').isVisible()) && blank === reading(s.gap), `${romaji} -> ${blank}`);
+        await p.getByRole('button', { name: 'Next' }).click();
+      } else if (ex === 'Build the sentence') {
+        const en = await p.locator('.sentence-card .en-prompt').innerText();
+        const s = sentences.find((x) => plainEn(x.en) === en);
+        const strip = (t) => t.replace(/[。！？!?]+$/, '');
+        for (const part of s.parts) {
+          const tiles = p.locator('.build-pool button.tile');
+          const texts = await tiles.evaluateAll((els) => els.map((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent; }));
+          await tiles.nth(texts.indexOf(plain(strip(part)))).click();
+        }
+        await p.getByRole('button', { name: 'Check' }).click();
+        check('Sentences', 'build the sentence: tapping tiles in order is accepted', await p.getByText('✓ Correct').isVisible(), en);
+        await p.getByRole('button', { name: 'Next' }).click();
+      }
+      await p.waitForFunction((c) => { const el = document.querySelector('.review-top .small'); return !el || el.textContent !== c; }, counter);
+    }
+    check('Sentences', 'all four exercise types came up', Object.keys(seen).length === 4, JSON.stringify(seen));
+    await p.getByRole('button', { name: 'Done' }).click();
+    const practice = await db(p, 'practice'); const plogs = await db(p, 'practiceLogs');
+    check('Sentences', 'progress saved per sentence', practice.length === 5 && plogs.length === 5 && practice.every((c) => c.due > now), `${practice.length} cards, ${plogs.length} logs`);
+    // a missed gap flags that word's English -> Japanese card as weak
+    await dbPut(p, 'practice', [{ ...practice.find((c) => c.id === 's:directions-s01'), due: now - 1000, fsrs: { ...practice.find((c) => c.id === 's:directions-s01').fsrs, reps: 1, due: new Date(now - 1000) } }]);
+    await settingsSet(p, { newSentencesPerDay: 0, sentenceExercises: { read: false, gap: true, build: false, say: false } });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Practise sentences/ }).click();
+    await p.getByRole('button', { name: "I don't know" }).click();
+    await p.getByRole('button', { name: 'Next' }).click();
+    await p.waitForTimeout(300);
+    const eki = (await db(p, 'cards')).find((c) => c.id === 'transport-001|recall');
+    check('Sentences', 'missing a gap marks that word as weak in your vocab', eki.lastCorrect === 0);
+    check('Sentences', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- Conversations ----------
+  {
+    const { ctx, p } = await fresh();
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Open conversations/ }).click();
+    const scenes = await p.locator('.card.scene').count();
+    check('Conversations', 'scene list shows every scene', scenes >= 10, scenes);
+    await p.locator('.card.scene', { hasText: 'Checking in at the hotel' }).getByRole('button', { name: 'Practise' }).click();
+    await p.getByRole('button', { name: 'Start' }).click();
+    let mine = 0, theirs = 0;
+    for (let i = 0; i < 40; i++) {
+      if (await p.getByText('Scene complete').isVisible()) break;
+      if (await p.getByRole('button', { name: 'Continue' }).isVisible()) { theirs++; await p.getByRole('button', { name: 'Continue' }).click(); continue; }
+      if (await p.getByRole('button', { name: 'Compare' }).isVisible()) {
+        await p.getByRole('button', { name: 'Compare' }).click();
+        if (mine === 0) check('Conversations', 'your turn: English prompt, then the model line to compare', await p.locator('.bubble.you .you-model').last().isVisible());
+        mine++;
+        await p.getByRole('button', { name: mine === 2 ? 'Close' : 'Got it' }).click();
+        continue;
+      }
+      await p.waitForTimeout(100);
+    }
+    const spoken = await p.evaluate(() => window.__spoken.length);
+    check('Conversations', 'scene plays through: their lines read aloud, your lines compared', (await p.getByText('Scene complete').isVisible()) && mine === 5 && theirs === 5 && spoken >= 5, `${mine} yours, ${theirs} theirs, ${spoken} spoken`);
+    check('Conversations', 'no [[placeholders]] left in the scene', !(await p.locator('.chat').innerText()).includes('[['));
+    await p.waitForTimeout(300);
+    const card = (await db(p, 'practice')).find((c) => c.id === 'c:hotel-checkin');
+    const log = (await db(p, 'practiceLogs')).find((l) => l.cardId === 'c:hotel-checkin');
+    check('Conversations', 'result saved and scheduled (4.5 of 5 = Good)', card && card.due > Date.now() && log.score[0] === 4.5 && log.rating === 3, JSON.stringify(log?.score));
+    await p.getByRole('button', { name: 'Done' }).click();
+    check('Conversations', 'scene shows its next practice date', /In \d+ days|Tomorrow/.test(await p.locator('.card.scene', { hasText: 'Checking in at the hotel' }).innerText()));
+    // listening mode: their text hidden until tapped
+    await p.getByRole('button', { name: 'Back' }).click();
+    await settingsSet(p, { showTheirText: false });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Open conversations/ }).click();
+    await p.locator('.card.scene', { hasText: 'Ordering at a ramen shop' }).getByRole('button', { name: 'Practise' }).click();
+    await p.getByRole('button', { name: 'Start' }).click();
+    const hidden = await p.getByText('Listen…').isVisible();
+    await p.getByRole('button', { name: 'Show text' }).click();
+    check('Conversations', 'listen-only setting hides their words until "Show text"', hidden && (await p.locator('.bubble.them .jp').isVisible()));
+    check('Conversations', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
   // ---------- R7: own words ----------
   {
     const { ctx, p } = await fresh();
@@ -388,7 +516,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Back up progress' }).click()]);
     const file = `${SHOTS}/backup.json`; await dl.saveAs(file);
     const backup = JSON.parse(fs.readFileSync(file, 'utf8'));
-    check('Backup', 'backup file contains progress', backup.format === 'tango-backup' && backup.cards.length === before.cards, `${backup.cards.length} cards`);
+    check('Backup', 'backup file contains progress (incl. sentences & conversations)', backup.format === 'tango-backup' && backup.version === 2 && backup.cards.length === before.cards && Array.isArray(backup.practice), `${backup.cards.length} cards`);
     await p.getByRole('button', { name: 'Reset all progress' }).click();
     await p.waitForTimeout(500);
     const afterReset = (await db(p, 'cards')).length;

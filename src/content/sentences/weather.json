@@ -1,0 +1,16 @@
+{
+  "id": "weather",
+  "name": "Snow & Weather",
+  "icon": "❄️",
+  "order": 80,
+  "sentences": [
+    {"id":"weather-s01","parts":["{明日|あした}の","{天気|てんき}は","どうですか。"],"en":"How's the [weather] tomorrow?","words":["time-002","winter-004"],"gap":"{天気|てんき}"},
+    {"id":"weather-s02","parts":["{天気予報|てんきよほう}では","{明日|あした}も","{雪|ゆき}です。"],"en":"The forecast says [snow] tomorrow too.","words":["winter-005","time-002","winter-001"],"gap":"{雪|ゆき}"},
+    {"id":"weather-s03","parts":["{今朝|けさ}は","{氷点下|ひょうてんか}","{十度|じゅうど}でした。"],"en":"It was ten degrees [below freezing] this morning.","words":["time-027","winter-011"],"gap":"{氷点下|ひょうてんか}"},
+    {"id":"weather-s04","parts":["{吹雪|ふぶき}で","{視界|しかい}が","{悪|わる}いです。"],"en":"Visibility is bad because of the [blizzard].","words":["winter-003","winter-014"],"gap":"{吹雪|ふぶき}"},
+    {"id":"weather-s05","parts":["{昨日|きのう}は","{新雪|しんせつ}が","{三十|さんじゅう}センチ","{積|つ}もりました。"],"en":"Thirty centimetres of [fresh snow] fell yesterday.","words":["time-003","ski-027"],"gap":"{新雪|しんせつ}"},
+    {"id":"weather-s06","parts":["{今日|きょう}は","{晴|は}れて","{暖|あたた}かいですね。"],"en":"It's [sunny] and warm today, isn't it?","words":["time-001","winter-006"],"gap":"{晴|は}れて"},
+    {"id":"weather-s07","parts":["カイロを","{持|も}って","いますか。"],"en":"Do you have a [hand warmer]?","words":["winter-017"],"gap":"カイロ"},
+    {"id":"weather-s08","parts":["{風|かぜ}が","{強|つよ}くて","{寒|さむ}いです。"],"en":"The [wind] is strong and it's cold.","words":["winter-008","adjectives-008"],"gap":"{風|かぜ}"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "ski-rental",
+  "title": "Renting skis",
+  "icon": "🎿",
+  "order": 30,
+  "setting": "You walk into the rental shop at the bottom of the slopes.",
+  "words": ["ski-012","ski-014","ski-015","ski-013","ski-017","ski-018","essentials-022"],
+  "variants": [
+    {"days":["{二日間|ふつかかん}","two days"]},
+    {"days":["{三日間|みっかかん}","three days"]},
+    {"days":["{一日|いちにち}だけ","just one day"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。レンタルですか。","en":"Welcome. Are you renting?"},
+    {"who":"you","jp":"はい、{板|いた}とブーツを{借|か}りたいです。","en":"Yes, I'd like to rent skis and boots."},
+    {"who":"them","jp":"{何日|なんにち}ですか。","en":"For how many days?"},
+    {"who":"you","jp":"[[days]]お{願|ねが}いします。","en":"[[days]], please."},
+    {"who":"them","jp":"ブーツのサイズは{何|なん}センチですか。","en":"What's your boot size in centimetres?"},
+    {"who":"you","jp":"{二十八|にじゅうはち}センチです。","en":"28 centimetres."},
+    {"who":"them","jp":"ヘルメットとゴーグルもいりますか。","en":"Do you need a helmet and goggles too?"},
+    {"who":"you","jp":"ヘルメットだけお{願|ねが}いします。","en":"Just a helmet, please."},
+    {"who":"them","jp":"では、こちらにお{名前|なまえ}と{身長|しんちょう}を{書|か}いてください。","en":"Then please write your name and height here."},
+    {"who":"you","jp":"はい、わかりました。","en":"Okay, got it."}
+  ]
+}

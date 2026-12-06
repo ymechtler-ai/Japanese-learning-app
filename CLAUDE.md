@@ -39,6 +39,23 @@ Progress lives only on the phone (IndexedDB). Every change must keep it valid.
 - On start-up the app runs `syncBuiltinContent()` (`src/lib/content.ts`), which applies these
   changes to the local database without touching progress.
 
+**Sentences** (`src/content/sentences/*.json`, one file per situation):
+- Permanent ids like `hotel-s03` (same rules as word ids: never change or reuse; progress is keyed on them).
+- `parts`: the sentence in furigana markup split into natural chunks (bunsetsu, particle attached).
+  Joined they make the sentence; they're also the tiles for "Build the sentence", so keep 3+
+  parts where possible and each part valid markup on its own.
+- `en`: natural English. `[brackets]` mark the gap word's meaning.
+- `words`: the deck word ids used. A sentence unlocks once all of them are started, so list only
+  real deck words that appear in the sentence.
+- `gap` (optional): a markup substring to blank out for "Fill the gap" (whole ruby groups).
+- Use polite, natural Japanese a traveller would say or hear. `npm test` validates all of this.
+
+**Conversations** (`src/content/conversations/*.json`, one file per scene):
+- Permanent `id`; `turns` alternate `them` / `you` (`jp` markup + `en`, optional `note`).
+- `variants`: sets of `[[placeholder]]` values (`[Japanese markup, English]`); one set is picked
+  per run, so the scene changes a little each time. Every placeholder must be in every set.
+- `words`: deck word ids the scene relies on (drives the readiness meter).
+
 **Database schema** (`src/lib/db.ts`): never edit an existing `.version(n)`. Add
 `.version(n+1)` with an `.upgrade()` migration.
 
@@ -50,5 +67,8 @@ importing older versions.
 
 ## Layout
 - `src/lib/`: logic with no UI (furigana, answer checking, scheduler/session building, content sync, db, backup)
-- `src/screens/`: Home, Review (study session), Decks (+ triage/sort), Words (browse/add/bulk add), Stats, Settings
+- `src/screens/`: Home, Review (word session), Sentences (sentence session), Conversations
+  (scene list + player), Decks (+ triage/sort), Words (browse/add/bulk add), Stats, Settings
+- `src/lib/practice.ts` + `practiceContent.ts`: sentence/scene scheduling (own FSRS cards in the
+  `practice` tables, db v2) and content loading
 - `src/test/`: Vitest tests (`fake-indexeddb` for db tests)

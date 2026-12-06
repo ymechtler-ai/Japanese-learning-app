@@ -1,0 +1,22 @@
+{
+  "id": "petrol-station",
+  "title": "At the petrol station",
+  "icon": "⛽",
+  "order": 80,
+  "setting": "You pull into a full-service petrol station on the way to Niseko.",
+  "words": ["driving-006","driving-008","driving-009","restaurant-020","hokkaido-007","winter-013"],
+  "variants": [
+    {"time":["{一時間|いちじかん}","an hour"]},
+    {"time":["{二時間|にじかん}","two hours"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ！レギュラーですか。","en":"Welcome! Regular?"},
+    {"who":"you","jp":"はい、レギュラー、{満|まん}タンでお{願|ねが}いします。","en":"Yes, regular, full tank please."},
+    {"who":"them","jp":"お{支払|しはら}いは{現金|げんきん}ですか、カードですか。","en":"Will you pay by cash or card?"},
+    {"who":"you","jp":"カードでお{願|ねが}いします。","en":"By card, please."},
+    {"who":"them","jp":"{窓|まど}を{拭|ふ}きましょうか。","en":"Shall I clean the windows?"},
+    {"who":"you","jp":"はい、お{願|ねが}いします。ニセコまでどのくらいかかりますか。","en":"Yes, please. How long does it take to Niseko?"},
+    {"who":"them","jp":"[[time]]ぐらいです。{道|みち}が{凍結|とうけつ}しているので、{気|き}をつけてください。","en":"About [[time]]. The roads are icy, so please be careful."},
+    {"who":"you","jp":"ありがとうございます。","en":"Thank you."}
+  ]
+}

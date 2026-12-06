@@ -1,0 +1,20 @@
+{
+  "id": "eating",
+  "name": "Eating Out",
+  "icon": "🍜",
+  "order": 30,
+  "sentences": [
+    {"id":"eating-s01","parts":["{二人|ふたり}ですが、","{席|せき}は","ありますか。"],"en":"We're [two people]. Do you have a table?","words":["numbers-020","restaurant-009","verbs-022"],"gap":"{二人|ふたり}"},
+    {"id":"eating-s02","parts":["{英語|えいご}の","メニューは","ありますか。"],"en":"Do you have an English [menu]?","words":["restaurant-001","restaurant-002","essentials-014"],"gap":"メニュー"},
+    {"id":"eating-s03","parts":["おすすめは","{何|なん}","ですか。"],"en":"What do you [recommend]?","words":["restaurant-005"],"gap":"おすすめ"},
+    {"id":"eating-s04","parts":["{味噌|みそ}ラーメンを","{一|ひと}つ","ください。"],"en":"One [miso ramen], please.","words":["hokkaido-013","numbers-016"],"gap":"{味噌|みそ}ラーメン"},
+    {"id":"eating-s05","parts":["{生|なま}ビールを","{二|ふた}つ","お{願|ねが}いします。"],"en":"Two [draft beers], please.","words":["restaurant-022","numbers-017"],"gap":"{生|なま}ビール"},
+    {"id":"eating-s06","parts":["すみません、","{肉|にく}は","{食|た}べられません。"],"en":"Sorry, I can't eat [meat].","words":["restaurant-016","food-006"],"gap":"{肉|にく}"},
+    {"id":"eating-s07","parts":["これは","{辛|から}い","ですか。"],"en":"Is this [spicy]?","words":["shopping-002","food-025"],"gap":"{辛|から}い"},
+    {"id":"eating-s08","parts":["とても","おいしかった","です。"],"en":"It was very [delicious].","words":["food-026"],"gap":"おいしかった"},
+    {"id":"eating-s09","parts":["すみません、","お{会計|かいけい}を","お{願|ねが}いします。"],"en":"Excuse me, the [bill], please.","words":["restaurant-006"],"gap":"お{会計|かいけい}"},
+    {"id":"eating-s10","parts":["すみません、","カードは","{使|つか}えますか。"],"en":"Excuse me, can I pay by [card]?","words":["restaurant-019","verbs-014"],"gap":"カード"},
+    {"id":"eating-s11","parts":["これを","{持|も}ち{帰|かえ}りで","お{願|ねが}いします。"],"en":"This one [to go], please.","words":["restaurant-011","shopping-002"],"gap":"{持|も}ち{帰|かえ}り"},
+    {"id":"eating-s12","parts":["{海鮮丼|かいせんどん}と","{熱燗|あつかん}を","ください。"],"en":"A [seafood bowl] and hot sake, please.","words":["hokkaido-016","restaurant-023"],"gap":"{海鮮丼|かいせんどん}"}
+  ]
+}

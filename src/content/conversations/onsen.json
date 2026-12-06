@@ -1,0 +1,24 @@
+{
+  "id": "onsen",
+  "title": "Visiting an onsen",
+  "icon": "♨️",
+  "order": 110,
+  "setting": "You stop at a hot spring for a day bath after skiing.",
+  "words": ["hotel-010","hotel-012","hotel-019","numbers-019","numbers-020","time-010","time-007"],
+  "variants": [
+    {"people":["{一人|ひとり}","one adult"],"price":["{八百円|はっぴゃくえん}","800 yen"]},
+    {"people":["{二人|ふたり}","two adults"],"price":["{千六百円|せんろっぴゃくえん}","1,600 yen"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。{日帰|ひがえ}り{入浴|にゅうよく}ですか。","en":"Welcome. Here for a day bath?"},
+    {"who":"you","jp":"はい、{大人|おとな}[[people]]お{願|ねが}いします。","en":"Yes, [[people]], please."},
+    {"who":"them","jp":"[[price]]です。タオルはお{持|も}ちですか。","en":"That's [[price]]. Do you have a towel?"},
+    {"who":"you","jp":"いいえ、タオルを{借|か}りられますか。","en":"No. Can I borrow a towel?"},
+    {"who":"them","jp":"はい、{一枚|いちまい}{二百円|にひゃくえん}です。","en":"Yes, it's 200 yen each."},
+    {"who":"you","jp":"{露天風呂|ろてんぶろ}はありますか。","en":"Is there an outdoor bath?"},
+    {"who":"them","jp":"はい、{奥|おく}にあります。{入|はい}る{前|まえ}に{体|からだ}を{洗|あら}ってくださいね。","en":"Yes, at the back. Please wash yourself before getting in."},
+    {"who":"you","jp":"わかりました。{何時|なんじ}まで{入|はい}れますか。","en":"Got it. Until what time can I bathe?"},
+    {"who":"them","jp":"{夜|よる}{十時|じゅうじ}までです。","en":"Until 10 at night."},
+    {"who":"you","jp":"ありがとうございます。","en":"Thank you."}
+  ]
+}

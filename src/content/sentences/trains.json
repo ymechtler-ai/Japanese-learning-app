@@ -1,0 +1,18 @@
+{
+  "id": "trains",
+  "name": "Trains & Buses",
+  "icon": "🚄",
+  "order": 40,
+  "sentences": [
+    {"id":"trains-s01","parts":["{札幌|さっぽろ}まで、","{片道|かたみち}を","{一枚|いちまい}","ください。"],"en":"One [one-way] ticket to Sapporo, please.","words":["hokkaido-002","transport-016"],"gap":"{片道|かたみち}"},
+    {"id":"trains-s02","parts":["{小樽|おたる}{行|ゆ}きの","バス{乗|の}り{場|ば}は","どこですか。"],"en":"Where is the [bus stop] for Otaru?","words":["hokkaido-004","transport-021","transport-005","transport-009"],"gap":"バス{乗|の}り{場|ば}"},
+    {"id":"trains-s03","parts":["この{電車|でんしゃ}は","{新千歳空港|しんちとせくうこう}に","{行|い}きますか。"],"en":"Does this [train] go to New Chitose Airport?","words":["transport-002","hokkaido-003","verbs-001"],"gap":"{電車|でんしゃ}"},
+    {"id":"trains-s04","parts":["{次|つぎ}の","{駅|えき}で","{降|お}ります。"],"en":"I'll [get off] at the next station.","words":["transport-020","verbs-009"],"gap":"{降|お}ります"},
+    {"id":"trains-s05","parts":["{乗|の}り{換|か}えは","{必要|ひつよう}","ですか。"],"en":"Do I need to [change trains]?","words":["transport-014"],"gap":"{乗|の}り{換|か}え"},
+    {"id":"trains-s06","parts":["{終電|しゅうでん}は","{何時|なんじ}","ですか。"],"en":"What time is the [last train]?","words":["transport-022","time-010"],"gap":"{終電|しゅうでん}"},
+    {"id":"trains-s07","parts":["{指定席|していせき}を","{二枚|にまい}","お{願|ねが}いします。"],"en":"Two [reserved seats], please.","words":["transport-018"],"gap":"{指定席|していせき}"},
+    {"id":"trains-s08","parts":["この{改札|かいさつ}で","ICカードは","{使|つか}えますか。"],"en":"Can I use an [IC card] at this gate?","words":["transport-023","transport-011","verbs-014"],"gap":"ICカード"},
+    {"id":"trains-s09","parts":["{空港|くうこう}まで","タクシーで","いくらですか。"],"en":"How much is it to the [airport] by taxi?","words":["transport-015","transport-006","shopping-005"],"gap":"{空港|くうこう}"},
+    {"id":"trains-s10","parts":["{旭川|あさひかわ}{行|ゆ}きは","{何番線|なんばんせん}から","{出|で}ますか。"],"en":"Which [platform] does the Asahikawa train leave from?","words":["hokkaido-005","transport-021","transport-010"],"gap":"{何番線|なんばんせん}"}
+  ]
+}

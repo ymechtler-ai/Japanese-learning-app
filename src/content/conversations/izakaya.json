@@ -1,0 +1,25 @@
+{
+  "id": "izakaya",
+  "title": "Dinner at an izakaya",
+  "icon": "🏮",
+  "order": 60,
+  "setting": "Your group walks into an izakaya without a booking.",
+  "words": ["restaurant-021","restaurant-008","restaurant-009","essentials-011","restaurant-022","restaurant-023","food-020","food-017","restaurant-002","restaurant-018"],
+  "variants": [
+    {"people":["{二人|ふたり}","two of us"]},
+    {"people":["{三人|さんにん}","three of us"]},
+    {"people":["{四人|よにん}","four of us"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ！ご{予約|よやく}はされていますか。","en":"Welcome! Do you have a reservation?"},
+    {"who":"you","jp":"いいえ、{予約|よやく}していません。[[people]]です。","en":"No, we don't. There are [[people]]."},
+    {"who":"them","jp":"カウンター{席|せき}でもいいですか。","en":"Is the counter okay?"},
+    {"who":"you","jp":"はい、{大丈夫|だいじょうぶ}です。","en":"Yes, that's fine."},
+    {"who":"them","jp":"お{飲|の}み{物|もの}は{何|なに}にしますか。","en":"What would you like to drink?"},
+    {"who":"you","jp":"{生|なま}ビールと{熱燗|あつかん}をお{願|ねが}いします。","en":"A draft beer and hot sake, please."},
+    {"who":"them","jp":"お{食事|しょくじ}はどうしますか。","en":"And for food?"},
+    {"who":"you","jp":"{焼|や}き{鳥|とり}と{刺身|さしみ}をください。","en":"Yakitori and sashimi, please."},
+    {"who":"them","jp":"{英語|えいご}のメニューもありますよ。","en":"We have an English menu too."},
+    {"who":"you","jp":"ありがとうございます。じゃあ、{乾杯|かんぱい}！","en":"Thank you. Well then, cheers!","note":"Said to your friends as the drinks arrive."}
+  ]
+}

@@ -80,6 +80,87 @@ export interface ReviewLogRow {
   mode: 'self' | 'typed' | 'triage';
 }
 
+// ---------- Sentences & conversations ----------
+
+/** A practice sentence as written in src/content/sentences/*.json. */
+export interface SentenceDef {
+  /** Permanent id, e.g. "hotel-s03". Never change or reuse: progress is keyed on it. */
+  id: string;
+  /** The sentence in furigana markup, split into natural chunks (used as tiles). Joined = the sentence. */
+  parts: string[];
+  /** English meaning. Square brackets mark the gap word's meaning: "Where is the [station]?" */
+  en: string;
+  /** Deck word ids used in the sentence. The sentence unlocks once all of them are started. */
+  words: string[];
+  /** Fill the gap: a markup substring of the sentence to blank out (whole ruby groups). */
+  gap?: string;
+  note?: string;
+}
+
+export interface SentenceDeckDef {
+  id: string;
+  name: string;
+  icon: string;
+  order: number;
+  sentences: SentenceDef[];
+}
+
+/** One line of a conversation. [[name]] placeholders are filled from one of the scene's variants. */
+export interface TurnDef {
+  who: 'them' | 'you';
+  jp: string;
+  en: string;
+  note?: string;
+}
+
+export interface SceneDef {
+  /** Permanent id, e.g. "hotel-checkin". */
+  id: string;
+  title: string;
+  icon: string;
+  order: number;
+  /** The situation, shown before starting (English). */
+  setting: string;
+  /** Deck word ids the scene uses (for the readiness meter). */
+  words: string[];
+  /** Each variant: placeholder name -> [Japanese markup, English]. One is picked per run. */
+  variants?: Record<string, [string, string]>[];
+  turns: TurnDef[];
+}
+
+export type Exercise = 'read' | 'gap' | 'build' | 'say';
+export const EXERCISES: Exercise[] = ['read', 'gap', 'build', 'say'];
+export const EXERCISE_LABEL: Record<Exercise, string> = {
+  read: 'Read & understand',
+  gap: 'Fill the gap',
+  build: 'Build the sentence',
+  say: 'Say it aloud',
+};
+
+/** Spaced-repetition card for a sentence ("s:<id>") or a conversation scene ("c:<id>"). */
+export interface PracticeCard {
+  id: string;
+  kind: 'sentence' | 'scene';
+  fsrs: Card;
+  due: number;
+  introducedAt: number;
+  lastCorrect?: 0 | 1;
+}
+
+export interface PracticeLog {
+  id?: number;
+  cardId: string;
+  kind: 'sentence' | 'scene';
+  /** Exercise for sentences; for scenes, "say". */
+  mode: Exercise;
+  rating: number;
+  correct: 0 | 1;
+  ms: number;
+  at: number;
+  /** Scenes: turns you got / your turns. */
+  score?: [number, number];
+}
+
 export interface CustomDeck {
   id: string;
   name: string;
@@ -102,6 +183,12 @@ export interface Settings {
   speechRate: number;
   disabledDecks: string[];
   customDecks: CustomDeck[];
+  /** Sentence exercise types in use (at least one). */
+  sentenceExercises: Record<Exercise, boolean>;
+  newSentencesPerDay: number;
+  sentenceSessionSize: number;
+  /** Conversations: show the other person's words as text (off = listen only). */
+  showTheirText: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -117,6 +204,10 @@ export const DEFAULT_SETTINGS: Settings = {
   speechRate: 0.9,
   disabledDecks: [],
   customDecks: [{ id: 'mine', name: 'My Words', icon: '✏️' }],
+  sentenceExercises: { read: true, gap: true, build: true, say: true },
+  newSentencesPerDay: 5,
+  sentenceSessionSize: 10,
+  showTheirText: true,
 };
 
 /** Merge stored settings over the defaults so settings added in later versions get sensible values. */
@@ -127,6 +218,7 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
     ...s,
     directions: { ...DEFAULT_SETTINGS.directions, ...s.directions },
     answerMode: { ...DEFAULT_SETTINGS.answerMode, ...s.answerMode },
+    sentenceExercises: { ...DEFAULT_SETTINGS.sentenceExercises, ...s.sentenceExercises },
     customDecks: s.customDecks?.length ? s.customDecks : DEFAULT_SETTINGS.customDecks,
     disabledDecks: s.disabledDecks ?? [],
   };

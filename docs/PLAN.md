@@ -51,6 +51,20 @@ yet or keeps getting wrong, not to words already known.
 - **Content pipeline:** decks are JSON in the repo. Claude (on the PC) edits them and pushes, and
   the phone picks up the new version (an "Update" banner appears). Start-up sync merges by word id.
 
+## Sentences & conversations
+- **Sentences** (126 across 12 trip situations, written in advance, offline). A sentence unlocks
+  once all its deck words are started; each has its own FSRS schedule and cycles through the
+  ticked exercises: *Read & understand* (Japanese + audio → meaning, self-graded), *Fill the gap*
+  (type the missing word; a miss flags that word as weak), *Build the sentence* (English → tap
+  Japanese chunks in order), *Say it aloud* (English → say it, compare, self-graded). New
+  sentences per day and session size are settings.
+- **Conversations** (11 scripted scenes: hotel check-in, ramen, ski rental, lift passes, chairlift
+  small talk, izakaya, rental car, petrol station, directions, pharmacy, onsen). Their lines are
+  read aloud (text can be hidden for listening practice); on your turns you see what you want
+  to say, say it aloud, compare with the model and rate Got it / Close / Missed. Each scene is
+  scheduled from your score, and variants change details (nights, dishes, prices, country).
+- No AI chat partner (decided: offline, scripted practice only).
+
 ## Build phases
 - **Phase 1 (done):** everything in the table above. 21 unit tests plus a phone-emulated walkthrough.
 - **Phase 2 ideas:**
