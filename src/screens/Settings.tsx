@@ -134,6 +134,10 @@ export function Settings() {
       <section className="card">
         <h3>Audio</h3>
         <label className="check">
+          <input type="checkbox" checked={settings.readAloudOnShow} onChange={(e) => set('readAloudOnShow', e.target.checked)} />
+          Japanese → English: read the word aloud when the card appears
+        </label>
+        <label className="check">
           <input type="checkbox" checked={settings.autoPlayAudio} onChange={(e) => set('autoPlayAudio', e.target.checked)} />
           Read words aloud when the answer is shown
         </label>

@@ -261,6 +261,32 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await ctx.close();
   }
 
+  // ---------- Audio: Japanese -> English is read aloud when shown ----------
+  {
+    const { ctx, p } = await fresh();
+    await settingsSet(p, { directions: { recognition: true, recall: false, listening: false } });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    await p.getByRole('button', { name: 'Show answer' }).waitFor(); await p.waitForTimeout(300);
+    const onShow = await p.evaluate(() => window.__spoken.length);
+    await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(300);
+    const afterReveal = await p.evaluate(() => window.__spoken.length);
+    check('Audio', 'JP -> EN card is read aloud when it appears (once, not again on reveal)', onShow === 1 && afterReveal === 1, `${onShow} then ${afterReveal}`);
+    await p.getByRole('button', { name: 'Got it' }).click();
+    await p.getByRole('button', { name: 'Read aloud' }).click(); await p.waitForTimeout(200);
+    check('Audio', 'replay button on the JP -> EN card', (await p.evaluate(() => window.__spoken.length)) === 3);
+    await p.getByRole('button', { name: 'End session' }).click();
+    await settingsSet(p, { readAloudOnShow: false });
+    await p.evaluate(() => (window.__spoken = []));
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    await p.getByRole('button', { name: 'Show answer' }).waitFor(); await p.waitForTimeout(300);
+    const silent = await p.evaluate(() => window.__spoken.length);
+    await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(300);
+    check('Audio', 'setting off: silent until the answer is shown', silent === 0 && (await p.evaluate(() => window.__spoken.length)) === 1);
+    await ctx.close();
+  }
+
   // ---------- R7: own words ----------
   {
     const { ctx, p } = await fresh();
@@ -354,9 +380,9 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await finishSession(p, { grade: 'Got it' });
     // last direction cannot be unticked
     await tab(p, 'Settings');
-    await p.locator('label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
-    check('Settings', 'cannot untick the last practice direction', (await p.locator('label.check', { hasText: 'English → Japanese' }).locator('input').isDisabled()) && (await p.locator('.setting-row input:checked').count()) === 1);
-    await p.locator('label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
+    await p.locator('.setting-row label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
+    check('Settings', 'cannot untick the last practice direction', (await p.locator('.setting-row label.check', { hasText: 'English → Japanese' }).locator('input').isDisabled()) && (await p.locator('.setting-row input:checked').count()) === 1);
+    await p.locator('.setting-row label.check', { hasText: 'Japanese → English' }).locator('input').click(); await p.waitForTimeout(300);
     // backup -> reset -> restore
     const before = { cards: (await db(p, 'cards')).length, logs: (await db(p, 'logs')).length };
     const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Back up progress' }).click()]);

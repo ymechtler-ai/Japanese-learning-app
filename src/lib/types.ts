@@ -97,6 +97,8 @@ export interface Settings {
   retention: number;
   tripDate: string; // yyyy-mm-dd or ''
   autoPlayAudio: boolean;
+  /** Japanese → English: read the word aloud as soon as the card appears (read + hear). */
+  readAloudOnShow: boolean;
   speechRate: number;
   disabledDecks: string[];
   customDecks: CustomDeck[];
@@ -111,6 +113,7 @@ export const DEFAULT_SETTINGS: Settings = {
   retention: 0.9,
   tripDate: '',
   autoPlayAudio: true,
+  readAloudOnShow: true,
   speechRate: 0.9,
   disabledDecks: [],
   customDecks: [{ id: 'mine', name: 'My Words', icon: '✏️' }],

@@ -45,8 +45,13 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
 
   useEffect(() => {
     if (!item || !word) return;
-    if (phase === 'question' && item.dir === 'listening') speak(toReading(word.jp), settings.speechRate);
-    if (phase === 'answer' && item.dir !== 'listening' && settings.autoPlayAudio) speak(toReading(word.jp), settings.speechRate);
+    const say = () => speak(toReading(word.jp), settings.speechRate);
+    if (phase === 'question') {
+      // Listening: hear only. Japanese → English: read and hear at the same time.
+      if (item.dir === 'listening' || (item.dir === 'recognition' && settings.readAloudOnShow)) say();
+    } else if (settings.autoPlayAudio && item.dir !== 'listening' && !(item.dir === 'recognition' && settings.readAloudOnShow)) {
+      say(); // not already heard on this card
+    }
     if (phase === 'question' && mode === 'type') setTimeout(() => inputRef.current?.focus(), 50);
   }, [pos, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -225,6 +230,9 @@ function Prompt({ word, dir, reveal }: { word: WordRow; dir: StudyItem['dir']; r
     return (
       <div className="prompt">
         <Ruby jp={word.jp} mode={settings.furigana} className="jp-xl" />
+        {!reveal && (
+          <button className="icon-btn" onClick={() => speak(toReading(word.jp), settings.speechRate)} aria-label="Read aloud">🔊</button>
+        )}
       </div>
     );
   }
