@@ -4,9 +4,11 @@ A phone app (installable web app) for practising Japanese vocabulary before a tr
 It spends your time on the words you don't know or keep getting wrong, instead of the ones you
 already know.
 
-- 16 starter decks (390 words): greetings, numbers, time, food, restaurants, trains,
-  directions, shopping, hotel, emergencies, verbs, adjectives, plus skiing, snow & winter
-  weather, driving & road trip, and Hokkaido places & food
+- 22 starter decks (535 words): greetings, numbers, time, food, restaurants, trains,
+  directions, shopping, hotel, emergencies, verbs, adjectives, skiing, snow & winter weather,
+  driving, Hokkaido, convenience store, onsen, ryokan, ski school & safety, car trouble,
+  sightseeing
+- 190 situation sentences (read, fill the gap, build, say) and 17 role-play conversations
 - Hiragana above every kanji
 - Japanese → English, English → Japanese, and listening practice
 - Type your answers (kana or romaji) or flip and grade yourself

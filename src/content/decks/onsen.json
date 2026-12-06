@@ -13,7 +13,7 @@
     {"id":"onsen-007","jp":"{脱衣所|だついじょ}","en":["changing room"],"group":"bath-areas"},
     {"id":"onsen-008","jp":"{洗|あら}い{場|ば}","en":["washing area"],"group":"bath-areas","note":"Sit and wash here before getting into the bath."},
     {"id":"onsen-009","jp":"{湯船|ゆぶね}","en":["the bath (tub)","bathtub"],"group":"bath-areas","note":"Don't put your towel in the 湯船."},
-    {"id":"onsen-010","jp":"{入浴料|にゅうよくりょう}","en":["bath fee","entry fee"]},
+    {"id":"onsen-010","jp":"{入浴料|にゅうよくりょう}","en":["bath fee","entry fee"],"group":"fees"},
     {"id":"onsen-011","jp":"{日帰|ひがえ}り{入浴|にゅうよく}","en":["day bathing","day visit (onsen)"]},
     {"id":"onsen-012","jp":"{入|はい}る","en":["to enter","to get in (a bath)"],"note":"お風呂に入る = to take a bath."},
     {"id":"onsen-013","jp":"{洗|あら}う","en":["to wash"]},

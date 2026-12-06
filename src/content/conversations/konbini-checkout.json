@@ -1,0 +1,30 @@
+{
+  "id": "konbini-checkout",
+  "title": "At the convenience store till",
+  "icon": "🏪",
+  "order": 120,
+  "setting": "You're buying a bento and a meat bun at a konbini, paying with a 1,000 yen note.",
+  "words": ["konbini-019","konbini-004","konbini-006","konbini-007","konbini-008","konbini-010","konbini-001","konbini-013"],
+  "variants": [
+    {"price":["{七百八十円|ななひゃくはちじゅうえん}","780 yen"],"change":["{二百二十円|にひゃくにじゅうえん}","220 yen"]},
+    {"price":["{九百五十円|きゅうひゃくごじゅうえん}","950 yen"],"change":["{五十円|ごじゅうえん}","50 yen"]},
+    {"price":["{六百四十円|ろっぴゃくよんじゅうえん}","640 yen"],"change":["{三百六十円|さんびゃくろくじゅうえん}","360 yen"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"いらっしゃいませ。","en":"Welcome."},
+    {"who":"you","jp":"すみません、{肉|にく}まんを{一|ひと}つください。","en":"Excuse me, one meat bun, please."},
+    {"who":"them","jp":"かしこまりました。お{弁当|べんとう}は{温|あたた}めますか。","en":"Certainly. Shall I heat up the bento?"},
+    {"who":"you","jp":"はい、お{願|ねが}いします。","en":"Yes, please."},
+    {"who":"them","jp":"お{箸|はし}はおつけしますか。","en":"Would you like chopsticks?"},
+    {"who":"you","jp":"はい、スプーンもお{願|ねが}いします。","en":"Yes, and a spoon too, please."},
+    {"who":"them","jp":"{袋|ふくろ}はご{利用|りよう}ですか。","en":"Do you need a bag?"},
+    {"who":"you","jp":"{大丈夫|だいじょうぶ}です。","en":"No thanks, I'm fine."},
+    {"who":"them","jp":"ポイントカードはお{持|も}ちですか。","en":"Do you have a points card?"},
+    {"who":"you","jp":"いいえ、{持|も}っていません。","en":"No, I don't."},
+    {"who":"them","jp":"[[price]]になります。","en":"That comes to [[price]]."},
+    {"who":"you","jp":"{千円|せんえん}でお{願|ねが}いします。","en":"Here's 1,000 yen."},
+    {"who":"them","jp":"[[change]]のお{釣|つ}りです。ありがとうございました。","en":"Here's your change, [[change]]. Thank you."},
+    {"who":"you","jp":"すみません、ゴミ{箱|ばこ}はどこですか。","en":"Excuse me, where is the bin?"},
+    {"who":"them","jp":"{入口|いりぐち}の{横|よこ}にあります。","en":"It's next to the entrance."}
+  ]
+}

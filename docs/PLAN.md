@@ -13,7 +13,7 @@ yet or keeps getting wrong, not to words already known.
 | R3 | Skip words already known | ✅ deck "Sort" (triage) + FSRS intervals |
 | R4 | Hiragana shown above kanji | ✅ furigana on all kanji, setting: always / tap / never |
 | R5 | Type answers or flip-and-self-grade, chosen in settings | ✅ per direction |
-| R6 | Starter travel deck by category | ✅ 16 decks, 390 words (incl. skiing, winter weather, driving, Hokkaido) |
+| R6 | Starter travel deck by category | ✅ 22 decks, 535 words (incl. skiing, winter, driving, Hokkaido, konbini, onsen, ryokan, ski school, car trouble, sightseeing) |
 | R7 | Add own words on the phone (single and bulk) | ✅ Words → Add / Bulk add, custom decks |
 | R8 | Add content from the PC via Claude without losing progress | ✅ deck JSON + stable ids + sync (see CLAUDE.md) |
 | R9 | App updates never reset progress/stats | ✅ versioned schema, settings defaults, update prompt |
@@ -52,14 +52,15 @@ yet or keeps getting wrong, not to words already known.
   the phone picks up the new version (an "Update" banner appears). Start-up sync merges by word id.
 
 ## Sentences & conversations
-- **Sentences** (126 across 12 trip situations, written in advance, offline). A sentence unlocks
+- **Sentences** (190 across 18 trip situations, written in advance, offline). A sentence unlocks
   once all its deck words are started; each has its own FSRS schedule and cycles through the
   ticked exercises: *Read & understand* (Japanese + audio → meaning, self-graded), *Fill the gap*
   (type the missing word; a miss flags that word as weak), *Build the sentence* (English → tap
   Japanese chunks in order), *Say it aloud* (English → say it, compare, self-graded). New
   sentences per day and session size are settings.
-- **Conversations** (11 scripted scenes: hotel check-in, ramen, ski rental, lift passes, chairlift
-  small talk, izakaya, rental car, petrol station, directions, pharmacy, onsen). Their lines are
+- **Conversations** (17 scripted scenes: hotel check-in, ramen, ski rental, lift passes, chairlift
+  small talk, izakaya, rental car, petrol station, directions, pharmacy, onsen visit, konbini
+  till, onsen etiquette, ryokan arrival, ski lesson, stuck in the snow, Otaru sightseeing). Their lines are
   read aloud (text can be hidden for listening practice); on your turns you see what you want
   to say, say it aloud, compare with the model and rate Got it / Close / Missed. Each scene is
   scheduled from your score, and variants change details (nights, dishes, prices, country).

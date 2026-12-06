@@ -1,0 +1,18 @@
+{
+  "id": "ryokan",
+  "name": "Ryokan Stay",
+  "icon": "🏯",
+  "order": 150,
+  "sentences": [
+    {"id":"ryokan-s01","parts":["{夕食|ゆうしょく}は","{七時|しちじ}に","お{願|ねが}いします。"],"en":"[Dinner] at seven, please.","words":["ryokan-003","essentials-007"],"gap":"{夕食|ゆうしょく}"},
+    {"id":"ryokan-s02","parts":["{夕食|ゆうしょく}は","{部屋食|へやしょく}","ですか。"],"en":"Is dinner [served in the room]?","words":["ryokan-003","ryokan-004"],"gap":"{部屋食|へやしょく}"},
+    {"id":"ryokan-s03","parts":["ここで","{靴|くつ}を","{脱|ぬ}いでください。"],"en":"Please [take off] your shoes here.","words":["directions-009","ryokan-013","ryokan-014"],"gap":"{脱|ぬ}いで"},
+    {"id":"ryokan-s04","parts":["{浴衣|ゆかた}の","{帯|おび}の{結|むす}び{方|かた}を","{教|おし}えてください。"],"en":"Please show me how to tie the yukata [sash].","words":["hotel-018","ryokan-011"],"gap":"{帯|おび}"},
+    {"id":"ryokan-s05","parts":["{大浴場|だいよくじょう}は","{何時|なんじ}まで","ですか。"],"en":"Until what time is the [large bath] open?","words":["ryokan-017","time-010"],"gap":"{大浴場|だいよくじょう}"},
+    {"id":"ryokan-s06","parts":["{門限|もんげん}は","{何時|なんじ}","ですか。"],"en":"What time is the [curfew]?","words":["ryokan-018","time-010"],"gap":"{門限|もんげん}"},
+    {"id":"ryokan-s07","parts":["{畳|たたみ}の{上|うえ}では","スリッパを","{脱|ぬ}いでください。"],"en":"Please take off your [slippers] on the tatami.","words":["ryokan-009","ryokan-015","ryokan-014"],"gap":"スリッパ"},
+    {"id":"ryokan-s08","parts":["{駅|えき}まで","{送迎|そうげい}バスは","ありますか。"],"en":"Is there a [shuttle bus] to the station?","words":["transport-001","ryokan-019"],"gap":"{送迎|そうげい}バス"},
+    {"id":"ryokan-s09","parts":["{会席料理|かいせきりょうり}が","とても","おいしかったです。"],"en":"The [kaiseki dinner] was really delicious.","words":["ryokan-005","food-026"],"gap":"{会席料理|かいせきりょうり}"},
+    {"id":"ryokan-s10","parts":["{布団|ふとん}を","{敷|し}いても","よろしいですか。"],"en":"May we [lay out] the futon?","words":["hotel-017","ryokan-008"],"gap":"{敷|し}いて","note":"What the staff say when they come in after dinner."}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "skischool",
+  "name": "Ski School & Safety",
+  "icon": "🧑‍🏫",
+  "order": 200,
+  "words": [
+    {"id":"skischool-001","jp":"インストラクター","en":["instructor","ski instructor"]},
+    {"id":"skischool-002","jp":"レッスン","en":["lesson"]},
+    {"id":"skischool-003","jp":"{集合場所|しゅうごうばしょ}","en":["meeting point","meeting place"]},
+    {"id":"skischool-004","jp":"{初|はじ}めて","en":["first time","for the first time"]},
+    {"id":"skischool-005","jp":"{練習|れんしゅう}","en":["practice"]},
+    {"id":"skischool-006","jp":"{上手|じょうず}","en":["good at","skilful"],"group":"skill"},
+    {"id":"skischool-007","jp":"{下手|へた}","en":["bad at","not good at"],"group":"skill"},
+    {"id":"skischool-008","jp":"{曲|ま}がる","en":["to turn"],"group":"turn-stop"},
+    {"id":"skischool-009","jp":"{止|と}まる","en":["to stop","to come to a stop"],"group":"turn-stop","note":"Same kanji as the 止まれ (stop) road sign."},
+    {"id":"skischool-010","jp":"ゆっくり","en":["slowly"]},
+    {"id":"skischool-011","jp":"{膝|ひざ}を{曲|ま}げて","en":["bend your knees"]},
+    {"id":"skischool-012","jp":"{前|まえ}に{体重|たいじゅう}をかけて","en":["put your weight forward","lean forward"]},
+    {"id":"skischool-013","jp":"スピードを{落|お}として","en":["slow down","reduce your speed"]},
+    {"id":"skischool-014","jp":"{気|き}をつけて","en":["be careful","take care","watch out"]},
+    {"id":"skischool-015","jp":"{友達|ともだち}","en":["friend","friends"]},
+    {"id":"skischool-016","jp":"{友達|ともだち}とはぐれました","en":["I got separated from my friend","I lost my friend"]},
+    {"id":"skischool-017","jp":"パトロール","en":["ski patrol","patrol"],"group":"mountain-help"},
+    {"id":"skischool-018","jp":"{救護所|きゅうごしょ}","en":["first-aid station","first aid"],"group":"mountain-help"},
+    {"id":"skischool-019","jp":"{最終|さいしゅう}リフト","en":["last lift","last chairlift"]},
+    {"id":"skischool-020","jp":"{林間|りんかん}コース","en":["tree-lined run","forest trail"]},
+    {"id":"skischool-021","jp":"{疲|つか}れました","en":["I'm tired","I got tired"]}
+  ]
+}

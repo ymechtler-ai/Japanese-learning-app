@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { buildSentenceSession, orderScenes, startedWordIds, type SentenceItem } from '../lib/practice';
+import { buildSentenceSession, countNewSentencesToday, orderScenes, startedWordIds, type SentenceItem } from '../lib/practice';
 import { buildReviewSession, buildWeakSession, countIntroducedToday, dayKey, daysUntil, type StudyItem } from '../lib/srs';
 import { useApp } from '../state';
 import type { Tab } from '../App';
@@ -38,6 +38,11 @@ export function Home({
   const active = words.filter((w) => !w.retired).length;
   const started = useMemo(() => startedWordIds(cards), [cards]);
   const sentencePlan = useMemo(() => buildSentenceSession(practice, started, settings, now), [practice, started, settings, now]);
+  // Caught up but more sentences are unlocked: offer a few beyond today's limit.
+  const moreSentences = useMemo(
+    () => buildSentenceSession(practice, started, { ...settings, newSentencesPerDay: countNewSentencesToday(practice, now) + 5 }, now),
+    [practice, started, settings, now],
+  );
   const scenes = useMemo(() => orderScenes(practice, started, now), [practice, started, now]);
   const scenesDue = scenes.filter((x) => x.card && x.card.due <= now).length;
   const scenesNew = scenes.filter((x) => !x.card).length;
@@ -96,10 +101,17 @@ export function Home({
             {sentencePlan.dueCount && sentencePlan.newCount ? ', ' : ''}
             {sentencePlan.newCount ? `${sentencePlan.newCount} new` : ''}
           </button>
+        ) : moreSentences.items.length > 0 ? (
+          <>
+            <p className="small center">All caught up with sentences. 🎉</p>
+            <button className="btn wide" onClick={() => startSentences(moreSentences.items)}>
+              Learn {moreSentences.newCount} more sentences
+            </button>
+          </>
         ) : (
           <p className="small center">
-            {sentencePlan.available === 0 && sentencePlan.locked > 0
-              ? `🔒 ${sentencePlan.locked} sentences unlock as you start their words.`
+            {sentencePlan.locked > 0
+              ? `🔒 ${sentencePlan.locked} more sentences unlock as you start their words.`
               : 'All caught up with sentences. 🎉'}
           </p>
         )}

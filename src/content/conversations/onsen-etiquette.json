@@ -1,0 +1,25 @@
+{
+  "id": "onsen-etiquette",
+  "title": "Onsen etiquette with a local",
+  "icon": "♨️",
+  "order": 130,
+  "setting": "It's your first time at a local onsen. A friendly regular in the changing room helps you with the rules.",
+  "words": ["onsen-008","onsen-013","onsen-014","onsen-009","onsen-017","onsen-024","skischool-014","hotel-010"],
+  "variants": [
+    {"temp":["{四十二度|よんじゅうにど}","42 degrees"]},
+    {"temp":["{四十度|よんじゅうど}","40 degrees"]},
+    {"temp":["{四十三度|よんじゅうさんど}","43 degrees"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"{温泉|おんせん}は{初|はじ}めてですか。","en":"Is this your first time at an onsen?"},
+    {"who":"you","jp":"はい、{初|はじ}めてです。ルールを{教|おし}えてください。","en":"Yes, it's my first time. Please tell me the rules."},
+    {"who":"them","jp":"まず、{洗|あら}い{場|ば}で{体|からだ}を{洗|あら}ってください。","en":"First, wash yourself at the washing area."},
+    {"who":"you","jp":"シャンプーはありますか。","en":"Is there shampoo?"},
+    {"who":"them","jp":"はい、{洗|あら}い{場|ば}にありますよ。タオルは{湯船|ゆぶね}に{入|い}れないでくださいね。","en":"Yes, at the washing area. And don't put your towel in the bath."},
+    {"who":"you","jp":"タオルはどこに{置|お}けばいいですか。","en":"Where should I put my towel?"},
+    {"who":"them","jp":"{頭|あたま}の{上|うえ}に{乗|の}せる{人|ひと}が{多|おお}いですよ。","en":"Lots of people put it on their head."},
+    {"who":"you","jp":"わかりました。お{湯|ゆ}は{熱|あつ}いですか。","en":"Got it. Is the water hot?"},
+    {"who":"them","jp":"[[temp]]ぐらいです。のぼせないように{気|き}をつけてください。","en":"About [[temp]]. Be careful you don't get light-headed."},
+    {"who":"you","jp":"ありがとうございます。","en":"Thank you."}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "sightseeing",
+  "name": "Sightseeing",
+  "icon": "📸",
+  "order": 220,
+  "words": [
+    {"id":"sightseeing-001","jp":"{観光|かんこう}","en":["sightseeing","tourism"]},
+    {"id":"sightseeing-002","jp":"{観光案内所|かんこうあんないじょ}","en":["tourist information centre","tourist information"]},
+    {"id":"sightseeing-003","jp":"{入場料|にゅうじょうりょう}","en":["admission fee","entry fee","admission"],"group":"fees"},
+    {"id":"sightseeing-004","jp":"{大人|おとな}","en":["adult","adults"],"group":"adult-child"},
+    {"id":"sightseeing-005","jp":"{子供|こども}","en":["child","children"],"group":"adult-child"},
+    {"id":"sightseeing-006","jp":"{開館時間|かいかんじかん}","en":["opening hours"],"group":"opening"},
+    {"id":"sightseeing-007","jp":"{休館日|きゅうかんび}","en":["closed day","closing day"],"group":"opening"},
+    {"id":"sightseeing-008","jp":"{博物館|はくぶつかん}","en":["museum"],"group":"museums"},
+    {"id":"sightseeing-009","jp":"{美術館|びじゅつかん}","en":["art museum","art gallery"],"group":"museums"},
+    {"id":"sightseeing-010","jp":"{展望台|てんぼうだい}","en":["observation deck","lookout"]},
+    {"id":"sightseeing-011","jp":"{夜景|やけい}","en":["night view","night scenery"]},
+    {"id":"sightseeing-012","jp":"{写真|しゃしん}","en":["photo","photograph","picture"]},
+    {"id":"sightseeing-013","jp":"{写真|しゃしん}を{撮|と}ってもらえますか","en":["could you take our photo?","could you take a picture of us?"]},
+    {"id":"sightseeing-014","jp":"{並|なら}ぶ","en":["to line up","to queue"]},
+    {"id":"sightseeing-015","jp":"パンフレット","en":["brochure","pamphlet","leaflet"]},
+    {"id":"sightseeing-016","jp":"{運河|うんが}","en":["canal"],"note":"Otaru is famous for its canal."},
+    {"id":"sightseeing-017","jp":"ガラス","en":["glass"],"note":"Otaru is known for glassware shops."},
+    {"id":"sightseeing-018","jp":"オルゴール","en":["music box"],"note":"Otaru's music box museum is a classic stop."},
+    {"id":"sightseeing-019","jp":"{時計台|とけいだい}","en":["clock tower"],"note":"The Sapporo Clock Tower."}
+  ]
+}

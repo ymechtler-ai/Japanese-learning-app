@@ -1,0 +1,18 @@
+{
+  "id": "onsen",
+  "name": "Onsen Etiquette",
+  "icon": "♨️",
+  "order": 140,
+  "sentences": [
+    {"id":"onsen-s01","parts":["{男湯|おとこゆ}は","どちら","ですか。"],"en":"Which way is the [men's bath]?","words":["onsen-002"],"gap":"{男湯|おとこゆ}"},
+    {"id":"onsen-s02","parts":["{入浴料|にゅうよくりょう}は","いくら","ですか。"],"en":"How much is the [bath fee]?","words":["onsen-010","numbers-015"],"gap":"{入浴料|にゅうよくりょう}"},
+    {"id":"onsen-s03","parts":["タトゥーが","ありますが、","{大丈夫|だいじょうぶ}ですか。"],"en":"I have a [tattoo]. Is that okay?","words":["onsen-020","essentials-011"],"gap":"タトゥー"},
+    {"id":"onsen-s04","parts":["{湯船|ゆぶね}に","タオルを","{入|い}れないでください。"],"en":"Please don't put towels in the [bath].","words":["onsen-009","hotel-012"],"gap":"{湯船|ゆぶね}"},
+    {"id":"onsen-s05","parts":["{入|はい}る{前|まえ}に","{体|からだ}を","{洗|あら}ってください。"],"en":"Please [wash] your body before getting in.","words":["onsen-012","onsen-014","onsen-013"],"gap":"{洗|あら}って"},
+    {"id":"onsen-s06","parts":["{貴重品|きちょうひん}は","ロッカーに","{入|い}れてください。"],"en":"Please put [valuables] in a locker.","words":["onsen-021","ski-037"],"gap":"{貴重品|きちょうひん}"},
+    {"id":"onsen-s07","parts":["{脱衣所|だついじょ}は","{撮影禁止|さつえいきんし}","です。"],"en":"[No photos] in the changing room.","words":["onsen-007","onsen-023"],"gap":"{撮影禁止|さつえいきんし}"},
+    {"id":"onsen-s08","parts":["シャンプーと","ボディソープは","ありますか。"],"en":"Is there [shampoo] and body soap?","words":["onsen-017","onsen-018"],"gap":"シャンプー"},
+    {"id":"onsen-s09","parts":["お{湯|ゆ}が{熱|あつ}くて、","{少|すこ}し","のぼせました。"],"en":"The water was so hot I [got light-headed] a little.","words":["onsen-001","adjectives-009","onsen-024"],"gap":"のぼせました"},
+    {"id":"onsen-s10","parts":["フェイスタオルを","{借|か}りても","いいですか。"],"en":"May I borrow a [face towel]?","words":["onsen-016"],"gap":"フェイスタオル"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "sightseeing",
+  "name": "Sightseeing",
+  "icon": "📸",
+  "order": 180,
+  "sentences": [
+    {"id":"sightseeing-s01","parts":["{大人|おとな}","{二枚|にまい}","お{願|ねが}いします。"],"en":"Two [adults], please.","words":["sightseeing-004"],"gap":"{大人|おとな}"},
+    {"id":"sightseeing-s02","parts":["{入場料|にゅうじょうりょう}は","いくら","ですか。"],"en":"How much is [admission]?","words":["sightseeing-003","numbers-015"],"gap":"{入場料|にゅうじょうりょう}"},
+    {"id":"sightseeing-s03","parts":["{写真|しゃしん}を","{撮|と}って","もらえますか。"],"en":"Could you take our [photo]?","words":["sightseeing-012","sightseeing-013","verbs-021"],"gap":"{写真|しゃしん}"},
+    {"id":"sightseeing-s04","parts":["{博物館|はくぶつかん}は","{何時|なんじ}まで","ですか。"],"en":"Until what time is the [museum] open?","words":["sightseeing-008","time-010"],"gap":"{博物館|はくぶつかん}"},
+    {"id":"sightseeing-s05","parts":["{明日|あした}は","{休館日|きゅうかんび}","ですか。"],"en":"Is tomorrow a [closed day]?","words":["time-002","sightseeing-007"],"gap":"{休館日|きゅうかんび}"},
+    {"id":"sightseeing-s06","parts":["{英語|えいご}の","パンフレットは","ありますか。"],"en":"Do you have an English [brochure]?","words":["essentials-014","sightseeing-015"],"gap":"パンフレット"},
+    {"id":"sightseeing-s07","parts":["{運河|うんが}まで","{歩|ある}いて","{行|い}けますか。"],"en":"Can I walk to the [canal]?","words":["sightseeing-016","verbs-016","verbs-001"],"gap":"{運河|うんが}"},
+    {"id":"sightseeing-s08","parts":["{展望台|てんぼうだい}からの","{夜景|やけい}が","きれいです。"],"en":"The [night view] from the observation deck is beautiful.","words":["sightseeing-010","sightseeing-011","adjectives-020"],"gap":"{夜景|やけい}"},
+    {"id":"sightseeing-s09","parts":["この{列|れつ}に","{並|なら}んで","いますか。"],"en":"Are you [queuing] in this line?","words":["sightseeing-014"],"gap":"{並|なら}んで"},
+    {"id":"sightseeing-s10","parts":["ガラスの","お{土産|みやげ}を","{買|か}いたいです。"],"en":"I'd like to buy a [glass] souvenir.","words":["sightseeing-017","shopping-012","verbs-007"],"gap":"ガラス"},
+    {"id":"sightseeing-s11","parts":["{観光案内所|かんこうあんないじょ}は","どこ","ですか。"],"en":"Where is the [tourist information centre]?","words":["sightseeing-002","directions-001"],"gap":"{観光案内所|かんこうあんないじょ}"}
+  ]
+}

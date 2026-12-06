@@ -1,0 +1,19 @@
+{
+  "id": "skischool",
+  "name": "Ski School & Safety",
+  "icon": "🧑‍🏫",
+  "order": 160,
+  "sentences": [
+    {"id":"skischool-s01","parts":["スキースクールの","{集合場所|しゅうごうばしょ}は","どこですか。"],"en":"Where is the ski school [meeting point]?","words":["ski-036","skischool-003"],"gap":"{集合場所|しゅうごうばしょ}"},
+    {"id":"skischool-s02","parts":["スノーボードは","{初|はじ}めて","です。"],"en":"It's my [first time] snowboarding.","words":["ski-002","skischool-004"],"gap":"{初|はじ}めて"},
+    {"id":"skischool-s03","parts":["{膝|ひざ}を","もっと","{曲|ま}げてください。"],"en":"[Bend] your knees more.","words":["skischool-011"],"gap":"{曲|ま}げて"},
+    {"id":"skischool-s04","parts":["{前|まえ}に","{体重|たいじゅう}を","かけてください。"],"en":"Put your [weight] forward.","words":["skischool-012"],"gap":"{体重|たいじゅう}"},
+    {"id":"skischool-s05","parts":["ゆっくり","{止|と}まって","ください。"],"en":"Please [stop] slowly.","words":["skischool-010","skischool-009"],"gap":"{止|と}まって"},
+    {"id":"skischool-s06","parts":["{右|みぎ}に","{曲|ま}がって","ください。"],"en":"Please [turn] right.","words":["directions-003","skischool-008"],"gap":"{曲|ま}がって"},
+    {"id":"skischool-s07","parts":["{友達|ともだち}と","はぐれて","しまいました。"],"en":"I got separated from my [friend].","words":["skischool-015","skischool-016"],"gap":"{友達|ともだち}"},
+    {"id":"skischool-s08","parts":["パトロールを","{呼|よ}んで","ください！"],"en":"Please call the [ski patrol]!","words":["skischool-017"],"gap":"パトロール"},
+    {"id":"skischool-s09","parts":["{最終|さいしゅう}リフトは","{何時|なんじ}","ですか。"],"en":"What time is the [last lift]?","words":["skischool-019","time-010"],"gap":"{最終|さいしゅう}リフト"},
+    {"id":"skischool-s10","parts":["{少|すこ}し","{疲|つか}れたので","{休|やす}みます。"],"en":"I'm a bit [tired], so I'll take a rest.","words":["skischool-021","verbs-018"],"gap":"{疲|つか}れた"},
+    {"id":"skischool-s11","parts":["スキーが","{上手|じょうず}","ですね。"],"en":"You're [good] at skiing!","words":["ski-001","skischool-006"],"gap":"{上手|じょうず}"}
+  ]
+}

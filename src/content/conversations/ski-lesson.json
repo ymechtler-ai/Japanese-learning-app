@@ -1,0 +1,25 @@
+{
+  "id": "ski-lesson",
+  "title": "A ski lesson",
+  "icon": "🧑‍🏫",
+  "order": 150,
+  "setting": "You booked a lesson. The instructor meets you at the ski school meeting point.",
+  "words": ["skischool-001","skischool-004","skischool-009","skischool-005","skischool-011","skischool-012","skischool-008","skischool-013","skischool-021","ski-039"],
+  "variants": [
+    {"level":["いいえ、{少|すこ}し{滑|すべ}れます","No, I can ski a little"]},
+    {"level":["はい、{初|はじ}めてです","Yes, it's my first time"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"おはようございます。インストラクターの{田中|たなか}です。","en":"Good morning. I'm Tanaka, your instructor."},
+    {"who":"you","jp":"おはようございます。よろしくお{願|ねが}いします。","en":"Good morning. Nice to meet you.","note":"よろしくお願いします: the standard greeting when starting something with someone."},
+    {"who":"them","jp":"スキーは{初|はじ}めてですか。","en":"Is this your first time skiing?"},
+    {"who":"you","jp":"[[level]]。","en":"[[level]]."},
+    {"who":"them","jp":"わかりました。まず、{止|と}まる{練習|れんしゅう}をしましょう。{膝|ひざ}を{曲|ま}げて、{前|まえ}に{体重|たいじゅう}をかけてください。","en":"Okay. First, let's practise stopping. Bend your knees and put your weight forward."},
+    {"who":"you","jp":"こうですか。","en":"Like this?"},
+    {"who":"them","jp":"いいですね！{次|つぎ}は{右|みぎ}に{曲|ま}がってみましょう。","en":"Good! Next, let's try turning right."},
+    {"who":"you","jp":"ちょっと{速|はや}すぎます！","en":"It's a bit too fast!"},
+    {"who":"them","jp":"{大丈夫|だいじょうぶ}です。スピードを{落|お}として、ゆっくり{行|い}きましょう。","en":"It's okay. Slow down and let's take it easy."},
+    {"who":"you","jp":"{少|すこ}し{疲|つか}れました。{休憩|きゅうけい}してもいいですか。","en":"I'm a bit tired. Can we take a break?"},
+    {"who":"them","jp":"もちろん。{十分|じゅっぷん}{休|やす}みましょう。","en":"Of course. Let's rest for ten minutes."}
+  ]
+}

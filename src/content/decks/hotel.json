@@ -20,8 +20,8 @@
     {"id":"hotel-014","jp":"{一泊|いっぱく}","en":["one night (stay)"]},
     {"id":"hotel-015","jp":"〜{階|かい}","en":["~th floor","floor"]},
     {"id":"hotel-016","jp":"エレベーター","en":["elevator","lift"]},
-    {"id":"hotel-017","jp":"{布団|ふとん}","en":["futon"]},
-    {"id":"hotel-018","jp":"{浴衣|ゆかた}","en":["yukata","cotton robe"]},
+    {"id":"hotel-017","jp":"{布団|ふとん}","en":["futon"],"group":"floor-things"},
+    {"id":"hotel-018","jp":"{浴衣|ゆかた}","en":["yukata","cotton robe"],"group":"yukata"},
     {"id":"hotel-019","jp":"{露天風呂|ろてんぶろ}","en":["outdoor bath","open-air bath"],"group":"baths"},
     {"id":"hotel-020","jp":"{貸切風呂|かしきりぶろ}","en":["private bath","reservable private bath"],"group":"baths"}
   ]

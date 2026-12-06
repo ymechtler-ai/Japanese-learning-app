@@ -1,0 +1,26 @@
+{
+  "id": "ryokan-arrival",
+  "title": "Arriving at a ryokan",
+  "icon": "🏯",
+  "order": 140,
+  "setting": "You arrive at a traditional inn in Furano for the night.",
+  "words": ["ryokan-013","ryokan-014","ryokan-015","ryokan-009","ryokan-007","ryokan-003","ryokan-017","hotel-018","ryokan-011","ryokan-008"],
+  "variants": [
+    {"time":["{六時|ろくじ}","Six o'clock"]},
+    {"time":["{六時半|ろくじはん}","Six thirty"]},
+    {"time":["{七時|しちじ}","Seven o'clock"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"ようこそいらっしゃいました。こちらで{靴|くつ}を{脱|ぬ}いでください。","en":"Welcome. Please take off your shoes here."},
+    {"who":"you","jp":"はい。スリッパを{使|つか}いますか。","en":"Okay. Do I use the slippers?"},
+    {"who":"them","jp":"はい。でも、{畳|たたみ}の{上|うえ}ではスリッパを{脱|ぬ}いでくださいね。ご{夕食|ゆうしょく}は{何時|なんじ}になさいますか。","en":"Yes, but please take them off on the tatami. What time would you like dinner?"},
+    {"who":"you","jp":"[[time]]でお{願|ねが}いします。","en":"[[time]], please."},
+    {"who":"them","jp":"かしこまりました。ご{夕食|ゆうしょく}はお{部屋|へや}にお{持|も}ちします。","en":"Certainly. Dinner will be brought to your room."},
+    {"who":"you","jp":"{大浴場|だいよくじょう}は{何時|なんじ}までですか。","en":"Until what time is the large bath open?"},
+    {"who":"them","jp":"{夜|よる}{十一時|じゅういちじ}までです。{朝|あさ}は{六時|ろくじ}からです。","en":"Until 11 at night, and from 6 in the morning."},
+    {"who":"you","jp":"{浴衣|ゆかた}の{着方|きかた}を{教|おし}えてもらえますか。","en":"Could you show me how to wear the yukata?"},
+    {"who":"them","jp":"はい。{左|ひだり}を{上|うえ}にして、{帯|おび}を{結|むす}びます。","en":"Of course. Put the left side over the right, then tie the sash.","note":"Left over right: right over left is only for the deceased."},
+    {"who":"you","jp":"わかりました。ありがとうございます。","en":"I see. Thank you."},
+    {"who":"them","jp":"お{食事|しょくじ}の{後|あと}で、{布団|ふとん}を{敷|し}きに{参|まい}ります。","en":"After your meal, we'll come and lay out the futon."}
+  ]
+}

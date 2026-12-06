@@ -1,0 +1,19 @@
+{
+  "id": "cartrouble",
+  "name": "Car Trouble",
+  "icon": "🛞",
+  "order": 170,
+  "sentences": [
+    {"id":"cartrouble-s01","parts":["タイヤが","パンク","しました。"],"en":"I've got a [flat tyre].","words":["cartrouble-001"],"gap":"パンク"},
+    {"id":"cartrouble-s02","parts":["すみません、","エンジンが","かかりません。"],"en":"Excuse me, the [engine] won't start.","words":["essentials-005","cartrouble-005"],"gap":"エンジン"},
+    {"id":"cartrouble-s03","parts":["{雪|ゆき}に","はまって","{動|うご}けません。"],"en":"I'm stuck in the snow and can't [move].","words":["winter-001","cartrouble-004","cartrouble-006"],"gap":"{動|うご}けません"},
+    {"id":"cartrouble-s04","parts":["レッカー{車|しゃ}を","{呼|よ}んで","もらえますか。"],"en":"Could you call a [tow truck]?","words":["cartrouble-007"],"gap":"レッカー{車|しゃ}"},
+    {"id":"cartrouble-s05","parts":["レンタカーの","{保険|ほけん}に","{入|はい}っています。"],"en":"I have [insurance] with the rental car.","words":["driving-002","cartrouble-010"],"gap":"{保険|ほけん}"},
+    {"id":"cartrouble-s06","parts":["{今|いま}いる","{場所|ばしょ}が","{分|わ}かりません。"],"en":"I don't know my [location] right now.","words":["time-004","cartrouble-012","verbs-012"],"gap":"{場所|ばしょ}"},
+    {"id":"cartrouble-s07","parts":["{峠|とうげ}は","{通行止|つうこうど}め","ですか。"],"en":"Is the [mountain pass] closed?","words":["cartrouble-014","driving-023"],"gap":"{峠|とうげ}"},
+    {"id":"cartrouble-s08","parts":["アイスバーンなので","スピードを","{落|お}としてください。"],"en":"It's [icy], so please slow down.","words":["cartrouble-015","skischool-013"],"gap":"アイスバーン"},
+    {"id":"cartrouble-s09","parts":["{制限速度|せいげんそくど}は","{何|なん}キロ","ですか。"],"en":"What is the [speed limit]?","words":["cartrouble-017"],"gap":"{制限速度|せいげんそくど}"},
+    {"id":"cartrouble-s10","parts":["ハザードを","つけて","{待|ま}ってください。"],"en":"Turn on your [hazard lights] and wait.","words":["cartrouble-019","verbs-010"],"gap":"ハザード"},
+    {"id":"cartrouble-s11","parts":["ロードサービスの","{電話番号|でんわばんごう}を","{教|おし}えてください。"],"en":"Please tell me the [phone number] for roadside assistance.","words":["cartrouble-009","cartrouble-011"],"gap":"{電話番号|でんわばんごう}"}
+  ]
+}

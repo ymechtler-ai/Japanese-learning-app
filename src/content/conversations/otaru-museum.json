@@ -1,0 +1,25 @@
+{
+  "id": "otaru-museum",
+  "title": "Visiting Otaru",
+  "icon": "📸",
+  "order": 170,
+  "setting": "You're in Otaru visiting the music box museum, then heading to the canal.",
+  "words": ["sightseeing-003","sightseeing-015","sightseeing-012","onsen-022","sightseeing-016","adjectives-012","verbs-016","sightseeing-018"],
+  "variants": [
+    {"close":["{午後|ごご}{六時|ろくじ}","6 p.m."],"walk":["{十分|じゅっぷん}","ten minutes"]},
+    {"close":["{午後|ごご}{七時|しちじ}","7 p.m."],"walk":["{十五分|じゅうごふん}","fifteen minutes"]}
+  ],
+  "turns": [
+    {"who":"you","jp":"すみません、{入場料|にゅうじょうりょう}はいくらですか。","en":"Excuse me, how much is admission?"},
+    {"who":"them","jp":"{入場|にゅうじょう}は{無料|むりょう}です。どうぞご{覧|らん}ください。","en":"Entry is free. Please take a look."},
+    {"who":"you","jp":"{英語|えいご}のパンフレットはありますか。","en":"Do you have an English brochure?"},
+    {"who":"them","jp":"はい、こちらです。","en":"Yes, here you are."},
+    {"who":"you","jp":"{写真|しゃしん}を{撮|と}ってもいいですか。","en":"May I take photos?"},
+    {"who":"them","jp":"はい。でも、フラッシュは{禁止|きんし}です。","en":"Yes, but flash is not allowed."},
+    {"who":"you","jp":"{何時|なんじ}まで{開|あ}いていますか。","en":"Until what time are you open?"},
+    {"who":"them","jp":"[[close]]までです。","en":"Until [[close]]."},
+    {"who":"you","jp":"{運河|うんが}までは{遠|とお}いですか。","en":"Is it far to the canal?"},
+    {"who":"them","jp":"いいえ、{歩|ある}いて[[walk]]ぐらいです。{夜|よる}はライトアップがきれいですよ。","en":"No, it's about [[walk]] on foot. It's beautifully lit up at night."},
+    {"who":"you","jp":"ありがとうございます。{行|い}ってみます。","en":"Thank you. I'll go and see."}
+  ]
+}

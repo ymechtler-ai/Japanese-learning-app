@@ -1,0 +1,27 @@
+{
+  "id": "ryokan",
+  "name": "Ryokan Stay",
+  "icon": "🏯",
+  "order": 190,
+  "words": [
+    {"id":"ryokan-001","jp":"{仲居|なかい}さん","en":["room attendant (ryokan)","ryokan staff"],"group":"ryokan-staff"},
+    {"id":"ryokan-002","jp":"{女将|おかみ}","en":["landlady","proprietress (of a ryokan)"],"group":"ryokan-staff"},
+    {"id":"ryokan-003","jp":"{夕食|ゆうしょく}","en":["dinner","evening meal"],"group":"meals"},
+    {"id":"ryokan-004","jp":"{部屋食|へやしょく}","en":["meal served in your room","in-room dining"]},
+    {"id":"ryokan-005","jp":"{会席料理|かいせきりょうり}","en":["kaiseki","multi-course dinner"]},
+    {"id":"ryokan-006","jp":"{食事処|しょくじどころ}","en":["dining room","dining hall"]},
+    {"id":"ryokan-007","jp":"ご{夕食|ゆうしょく}は{何時|なんじ}になさいますか","en":["what time would you like dinner?"],"note":"Asked at check-in. Answer with a time + でお願いします."},
+    {"id":"ryokan-008","jp":"{布団|ふとん}を{敷|し}きます","en":["I'll lay out the futon","we'll lay out the futon"],"note":"Staff come in the evening (often during dinner) to lay out the bedding."},
+    {"id":"ryokan-009","jp":"{畳|たたみ}","en":["tatami mat","tatami"],"group":"floor-things"},
+    {"id":"ryokan-010","jp":"{座布団|ざぶとん}","en":["floor cushion"],"group":"floor-things"},
+    {"id":"ryokan-011","jp":"{帯|おび}","en":["sash","obi (yukata belt)"],"group":"yukata"},
+    {"id":"ryokan-012","jp":"{羽織|はおり}","en":["haori","jacket worn over a yukata"],"group":"yukata"},
+    {"id":"ryokan-013","jp":"{靴|くつ}","en":["shoes"],"group":"shoes"},
+    {"id":"ryokan-014","jp":"{脱|ぬ}ぐ","en":["to take off (shoes, clothes)"],"group":"shoes","note":"靴を脱いでください = please take off your shoes."},
+    {"id":"ryokan-015","jp":"スリッパ","en":["slippers"],"group":"shoes","note":"Take slippers off before stepping onto tatami."},
+    {"id":"ryokan-016","jp":"お{茶菓子|ちゃがし}","en":["tea sweets","snacks served with tea"]},
+    {"id":"ryokan-017","jp":"{大浴場|だいよくじょう}","en":["large communal bath","main bath"]},
+    {"id":"ryokan-018","jp":"{門限|もんげん}","en":["curfew","time the doors lock"]},
+    {"id":"ryokan-019","jp":"{送迎|そうげい}バス","en":["shuttle bus","courtesy bus"]}
+  ]
+}

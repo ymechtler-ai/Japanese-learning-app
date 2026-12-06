@@ -1,0 +1,25 @@
+{
+  "id": "stuck-in-snow",
+  "title": "Stuck in the snow",
+  "icon": "🛞",
+  "order": 160,
+  "setting": "Your rental car is stuck in snow on a mountain road. You call the rental company's roadside assistance.",
+  "words": ["driving-001","cartrouble-004","cartrouble-006","emergency-021","cartrouble-012","driving-002","cartrouble-007","cartrouble-019","cartrouble-009"],
+  "variants": [
+    {"place":["{道|みち}の{駅|えき}ニセコ","the Niseko roadside station"]},
+    {"place":["{中山峠|なかやまとうげ}","Nakayama Pass"]},
+    {"place":["ルスツの{駐車場|ちゅうしゃじょう}","the Rusutsu car park"]}
+  ],
+  "turns": [
+    {"who":"them","jp":"はい、ロードサービスです。どうしましたか。","en":"Hello, roadside assistance. What's happened?"},
+    {"who":"you","jp":"すみません、{車|くるま}が{雪|ゆき}にはまって{動|うご}きません。","en":"Hello, my car is stuck in the snow and won't move."},
+    {"who":"them","jp":"お{怪我|けが}はありませんか。","en":"Is anyone hurt?"},
+    {"who":"you","jp":"はい、{大丈夫|だいじょうぶ}です。","en":"No, we're fine.","note":"In Japanese you agree with the question: \"Right, (no one is hurt), we're fine.\""},
+    {"who":"them","jp":"{今|いま}いる{場所|ばしょ}はどこですか。","en":"Where are you now?"},
+    {"who":"you","jp":"[[place]]の{近|ちか}くです。","en":"We're near [[place]]."},
+    {"who":"them","jp":"お{名前|なまえ}をお{願|ねが}いします。","en":"Your name, please."},
+    {"who":"you","jp":"スミスです。レンタカーです。","en":"It's Smith. It's a rental car."},
+    {"who":"them","jp":"わかりました。レッカー{車|しゃ}が{一時間|いちじかん}ぐらいで{着|つ}きます。ハザードをつけて、{車|くるま}の{中|なか}で{待|ま}ってください。","en":"Understood. A tow truck will be there in about an hour. Turn on your hazard lights and wait in the car."},
+    {"who":"you","jp":"わかりました。ありがとうございます。","en":"Okay. Thank you."}
+  ]
+}

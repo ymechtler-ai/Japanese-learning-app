@@ -1,0 +1,28 @@
+{
+  "id": "cartrouble",
+  "name": "Car Trouble & Winter Roads",
+  "icon": "🛞",
+  "order": 210,
+  "words": [
+    {"id":"cartrouble-001","jp":"パンク","en":["flat tyre","flat tire","puncture"],"group":"car-faults"},
+    {"id":"cartrouble-002","jp":"バッテリー{上|あ}がり","en":["flat battery","dead battery"],"group":"car-faults"},
+    {"id":"cartrouble-003","jp":"{故障|こしょう}","en":["breakdown","out of order"],"group":"car-faults","note":"On signs: 故障中 = out of order."},
+    {"id":"cartrouble-004","jp":"{雪|ゆき}にはまりました","en":["I'm stuck in the snow","I got stuck in the snow"]},
+    {"id":"cartrouble-005","jp":"エンジンがかかりません","en":["the engine won't start"]},
+    {"id":"cartrouble-006","jp":"{動|うご}きません","en":["it won't move","it doesn't work"]},
+    {"id":"cartrouble-007","jp":"レッカー{車|しゃ}","en":["tow truck"],"group":"trucks"},
+    {"id":"cartrouble-008","jp":"{除雪車|じょせつしゃ}","en":["snowplough","snowplow"],"group":"trucks"},
+    {"id":"cartrouble-009","jp":"ロードサービス","en":["roadside assistance","breakdown service"],"note":"Rental cars come with a roadside-assistance number to call (often JAF)."},
+    {"id":"cartrouble-010","jp":"{保険|ほけん}","en":["insurance"]},
+    {"id":"cartrouble-011","jp":"{電話番号|でんわばんごう}","en":["phone number","telephone number"]},
+    {"id":"cartrouble-012","jp":"{場所|ばしょ}","en":["place","location"]},
+    {"id":"cartrouble-013","jp":"{道路情報|どうろじょうほう}","en":["road information","road conditions"]},
+    {"id":"cartrouble-014","jp":"{峠|とうげ}","en":["mountain pass","pass"]},
+    {"id":"cartrouble-015","jp":"アイスバーン","en":["icy road","black ice"],"group":"ice"},
+    {"id":"cartrouble-016","jp":"ホワイトアウト","en":["whiteout"]},
+    {"id":"cartrouble-017","jp":"{制限速度|せいげんそくど}","en":["speed limit"]},
+    {"id":"cartrouble-018","jp":"{追|お}い{越|こ}し{禁止|きんし}","en":["no overtaking","no passing"]},
+    {"id":"cartrouble-019","jp":"ハザード","en":["hazard lights","hazards"]},
+    {"id":"cartrouble-020","jp":"{車線|しゃせん}","en":["lane","traffic lane"]}
+  ]
+}

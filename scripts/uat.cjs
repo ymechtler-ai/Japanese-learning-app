@@ -356,6 +356,9 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await p.getByRole('button', { name: 'Done' }).click();
     const practice = await db(p, 'practice'); const plogs = await db(p, 'practiceLogs');
     check('Sentences', 'progress saved per sentence', practice.length === 5 && plogs.length === 5 && practice.every((c) => c.due > now), `${practice.length} cards, ${plogs.length} logs`);
+    await tab(p, 'Study');
+    const more = p.getByRole('button', { name: /Learn 5 more sentences/ });
+    check('Sentences', 'caught up: offers more sentences beyond the daily limit', (await p.getByText('All caught up with sentences').isVisible()) && (await more.isVisible()));
     // a missed gap flags that word's English -> Japanese card as weak
     await dbPut(p, 'practice', [{ ...practice.find((c) => c.id === 's:directions-s01'), due: now - 1000, fsrs: { ...practice.find((c) => c.id === 's:directions-s01').fsrs, reps: 1, due: new Date(now - 1000) } }]);
     await settingsSet(p, { newSentencesPerDay: 0, sentenceExercises: { read: false, gap: true, build: false, say: false } });
@@ -425,18 +428,18 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await p.getByPlaceholder(/たべる/).blur();
     await p.getByPlaceholder('e.g. to eat; eat').fill('transfer');
     check('R7', 'duplicate of a starter word is blocked', await p.getByText('You already have this word').isVisible());
-    await p.getByPlaceholder('e.g. 食べる or コーヒー').fill('美術館');
-    await p.getByPlaceholder(/たべる/).fill('bijutsukan'); await p.getByPlaceholder(/たべる/).blur();
-    await p.getByPlaceholder('e.g. to eat; eat').fill('art museum; museum');
+    await p.getByPlaceholder('e.g. 食べる or コーヒー').fill('水族館');
+    await p.getByPlaceholder(/たべる/).fill('suizokukan'); await p.getByPlaceholder(/たべる/).blur();
+    await p.getByPlaceholder('e.g. to eat; eat').fill('aquarium; sea life centre');
     const preview = await p.locator('.preview').innerText();
-    check('R7', 'romaji reading converted and furigana previewed', /びじゅつかん/.test(preview), preview.replace(/\n/g, ' '));
+    check('R7', 'romaji reading converted and furigana previewed', /すいぞくかん/.test(preview), preview.replace(/\n/g, ' '));
     p.__promptAnswer = 'Sightseeing';
     await p.locator('label', { hasText: 'Deck' }).locator('select').selectOption('__new');
     await p.waitForTimeout(400);
     await p.getByRole('button', { name: 'Save', exact: true }).click();
     let words = await db(p, 'words');
-    const art = words.find((w) => w.en[0] === 'art museum');
-    check('R7', 'word saved with furigana into a new custom deck', art && art.jp === '{美術館|びじゅつかん}' && art.deck.startsWith('custom-'), JSON.stringify(art));
+    const art = words.find((w) => w.en[0] === 'aquarium');
+    check('R7', 'word saved with furigana into a new custom deck', art && art.jp === '{水族館|すいぞくかん}' && art.deck.startsWith('custom-'), JSON.stringify(art));
     // bulk
     await p.getByRole('button', { name: 'Bulk add' }).click();
     await p.locator('.sheet textarea').fill('食べ放題 | たべほうだい | all-you-can-eat | food\nコンセント | | power outlet\n切符 | きっぷ | ticket\n\t\n漢字だけ | | no reading\nジャケット\tjacket\n寿司屋 | sushiya | sushi restaurant');
@@ -456,16 +459,16 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await finishSession(p);
     const cardsBefore = (await db(p, 'cards')).filter((c) => c.wordId === art.id).length;
     await tab(p, 'Words');
-    await p.getByPlaceholder(/Search/).fill('museum');
+    await p.getByPlaceholder(/Search/).fill('aquarium');
     await p.locator('.word-list li').first().click();
-    await p.locator('.sheet textarea').fill('Ueno has lots');
+    await p.locator('.sheet textarea').fill('Otaru has one');
     await p.getByRole('button', { name: 'Save note' }).click();
     await p.getByRole('button', { name: 'Edit' }).click();
-    await p.getByPlaceholder('e.g. to eat; eat').fill('art museum; art gallery');
+    await p.getByPlaceholder('e.g. to eat; eat').fill('aquarium; sea world');
     await p.getByRole('button', { name: 'Save', exact: true }).click();
     words = await db(p, 'words');
     const art2 = words.find((w) => w.id === art.id);
-    check('R7', 'editing keeps the word id, progress and note', art2.en.includes('art gallery') && art2.myNote === 'Ueno has lots' && (await db(p, 'cards')).filter((c) => c.wordId === art.id).length === cardsBefore && cardsBefore > 0, `${cardsBefore} cards`);
+    check('R7', 'editing keeps the word id, progress and note', art2.en.includes('sea world') && art2.myNote === 'Otaru has one' && (await db(p, 'cards')).filter((c) => c.wordId === art.id).length === cardsBefore && cardsBefore > 0, `${cardsBefore} cards`);
     // suspend
     await p.getByRole('button', { name: /Pause/ }).click();
     check('R7', 'pause marks the word suspended', (await db(p, 'words')).find((w) => w.id === art.id).suspended === 1);
@@ -478,7 +481,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
       check('R7', `search finds 駅 by "${q}"`, (await p.locator('.word-list li').allInnerTexts()).some((t) => t.includes('駅')));
     }
     // delete
-    await p.getByPlaceholder(/Search/).fill('jacket');
+    await p.getByPlaceholder(/Search/).fill('ジャケット');
     await p.locator('.word-list li').first().click();
     await p.getByRole('button', { name: 'Delete' }).click();
     await p.locator('.sheet').waitFor({ state: 'detached' });

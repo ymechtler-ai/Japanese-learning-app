@@ -1,0 +1,19 @@
+{
+  "id": "konbini",
+  "name": "Convenience Store",
+  "icon": "🏪",
+  "order": 130,
+  "sentences": [
+    {"id":"konbini-s01","parts":["このお{弁当|べんとう}を","{温|あたた}めて","ください。"],"en":"Please [heat up] this bento.","words":["konbini-018","konbini-004"],"gap":"{温|あたた}めて"},
+    {"id":"konbini-s02","parts":["すみません、","お{釣|つ}りが","{違|ちが}うと{思|おも}います。"],"en":"Excuse me, I think the [change] is wrong.","words":["essentials-005","konbini-001"],"gap":"お{釣|つ}り"},
+    {"id":"konbini-s03","parts":["レジ{袋|ぶくろ}を","{一|ひと}つ","ください。"],"en":"One [plastic bag], please.","words":["konbini-009","numbers-016"],"gap":"レジ{袋|ぶくろ}"},
+    {"id":"konbini-s04","parts":["ゴミ{箱|ばこ}は","どこに","ありますか。"],"en":"Where is the [bin]?","words":["konbini-013"],"gap":"ゴミ{箱|ばこ}"},
+    {"id":"konbini-s05","parts":["ペットボトルは","こちらに","{捨|す}ててください。"],"en":"Please throw [plastic bottles] away here.","words":["konbini-015"],"gap":"ペットボトル"},
+    {"id":"konbini-s06","parts":["{肉|にく}まんを","{二|ふた}つ","ください。"],"en":"Two [meat buns], please.","words":["konbini-019","numbers-017"],"gap":"{肉|にく}まん"},
+    {"id":"konbini-s07","parts":["ポイントカードは","{持|も}って","いません。"],"en":"I don't have a [points card].","words":["konbini-010"],"gap":"ポイントカード"},
+    {"id":"konbini-s08","parts":["この{近|ちか}くに","ATMは","ありますか。"],"en":"Is there an [ATM] nearby?","words":["directions-008","konbini-024"],"gap":"ATM"},
+    {"id":"konbini-s09","parts":["スキー{板|いた}を","{宅配便|たくはいびん}で","{送|おく}りたいです。"],"en":"I'd like to send my skis by [courier].","words":["ski-014","konbini-025"],"gap":"{宅配便|たくはいびん}"},
+    {"id":"konbini-s10","parts":["イートインを","{使|つか}っても","いいですか。"],"en":"May I use the [eat-in area]?","words":["konbini-026","verbs-014"],"gap":"イートイン"},
+    {"id":"konbini-s11","parts":["{温|あたた}かい","お{茶|ちゃ}は","ありますか。"],"en":"Do you have [warm] tea?","words":["konbini-021","food-002"],"gap":"{温|あたた}かい"}
+  ]
+}
