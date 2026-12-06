@@ -15,7 +15,7 @@
     {"id":"hotel-009","jp":"{朝食|ちょうしょく}","en":["breakfast (formal)"],"group":"meals"},
     {"id":"hotel-010","jp":"{温泉|おんせん}","en":["hot spring","onsen"],"group":"baths"},
     {"id":"hotel-011","jp":"お{風呂|ふろ}","en":["bath"],"group":"baths"},
-    {"id":"hotel-012","jp":"タオル","en":["towel"]},
+    {"id":"hotel-012","jp":"タオル","en":["towel"],"group":"towels"},
     {"id":"hotel-013","jp":"{予約|よやく}しています","en":["I have a reservation"]},
     {"id":"hotel-014","jp":"{一泊|いっぱく}","en":["one night (stay)"]},
     {"id":"hotel-015","jp":"〜{階|かい}","en":["~th floor","floor"]},

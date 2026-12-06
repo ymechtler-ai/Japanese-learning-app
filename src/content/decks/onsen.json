@@ -1,0 +1,32 @@
+{
+  "id": "onsen",
+  "name": "Onsen & Bathing",
+  "icon": "♨️",
+  "order": 180,
+  "words": [
+    {"id":"onsen-001","jp":"{湯|ゆ}","en":["hot water","bath"],"note":"The ゆ on the curtain at an onsen entrance."},
+    {"id":"onsen-002","jp":"{男湯|おとこゆ}","en":["men's bath"],"group":"bath-gender"},
+    {"id":"onsen-003","jp":"{女湯|おんなゆ}","en":["women's bath"],"group":"bath-gender"},
+    {"id":"onsen-004","jp":"{男|おとこ}","en":["man","men (sign)"],"group":"bath-gender","note":"Check the sign before going in: 男 men, 女 women."},
+    {"id":"onsen-005","jp":"{女|おんな}","en":["woman","women (sign)"],"group":"bath-gender"},
+    {"id":"onsen-006","jp":"{混浴|こんよく}","en":["mixed bathing"],"group":"baths"},
+    {"id":"onsen-007","jp":"{脱衣所|だついじょ}","en":["changing room"],"group":"bath-areas"},
+    {"id":"onsen-008","jp":"{洗|あら}い{場|ば}","en":["washing area"],"group":"bath-areas","note":"Sit and wash here before getting into the bath."},
+    {"id":"onsen-009","jp":"{湯船|ゆぶね}","en":["the bath (tub)","bathtub"],"group":"bath-areas","note":"Don't put your towel in the 湯船."},
+    {"id":"onsen-010","jp":"{入浴料|にゅうよくりょう}","en":["bath fee","entry fee"]},
+    {"id":"onsen-011","jp":"{日帰|ひがえ}り{入浴|にゅうよく}","en":["day bathing","day visit (onsen)"]},
+    {"id":"onsen-012","jp":"{入|はい}る","en":["to enter","to get in (a bath)"],"note":"お風呂に入る = to take a bath."},
+    {"id":"onsen-013","jp":"{洗|あら}う","en":["to wash"]},
+    {"id":"onsen-014","jp":"{体|からだ}","en":["body"]},
+    {"id":"onsen-015","jp":"バスタオル","en":["bath towel"],"group":"towels"},
+    {"id":"onsen-016","jp":"フェイスタオル","en":["face towel","small towel"],"group":"towels"},
+    {"id":"onsen-017","jp":"シャンプー","en":["shampoo"],"group":"soap"},
+    {"id":"onsen-018","jp":"ボディソープ","en":["body soap","body wash"],"group":"soap"},
+    {"id":"onsen-019","jp":"{水着|みずぎ}","en":["swimsuit"],"note":"Not worn in a normal onsen."},
+    {"id":"onsen-020","jp":"タトゥー","en":["tattoo"],"note":"Many onsen refuse tattoos: タトゥーはだめです. Ask: タトゥーは大丈夫ですか."},
+    {"id":"onsen-021","jp":"{貴重品|きちょうひん}","en":["valuables"]},
+    {"id":"onsen-022","jp":"{禁止|きんし}","en":["prohibited","not allowed"],"group":"prohibited"},
+    {"id":"onsen-023","jp":"{撮影禁止|さつえいきんし}","en":["no photography","no photos"],"group":"prohibited"},
+    {"id":"onsen-024","jp":"のぼせる","en":["to get light-headed (from a hot bath)","to feel faint from the heat"]}
+  ]
+}
