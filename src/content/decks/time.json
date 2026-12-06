@@ -27,6 +27,22 @@
     {"id":"time-021","jp":"{毎日|まいにち}","en":["every day"]},
     {"id":"time-022","jp":"{後|あと}で","en":["later"]},
     {"id":"time-023","jp":"まだ","en":["not yet","still"],"group":"already-yet"},
-    {"id":"time-024","jp":"もう","en":["already","more"],"group":"already-yet"}
+    {"id":"time-024","jp":"もう","en":["already","more"],"group":"already-yet"},
+    {"id":"time-025","jp":"{一昨日|おととい}","en":["day before yesterday"],"group":"yesterday-today-tomorrow"},
+    {"id":"time-026","jp":"{明後日|あさって}","en":["day after tomorrow"],"group":"yesterday-today-tomorrow"},
+    {"id":"time-027","jp":"{今朝|けさ}","en":["this morning"],"group":"this-morning-tonight"},
+    {"id":"time-028","jp":"{今晩|こんばん}","en":["tonight","this evening"],"group":"this-morning-tonight","note":"Same sound as the greeting こんばんは (good evening)."},
+    {"id":"time-029","jp":"{先週|せんしゅう}","en":["last week","previous week"],"group":"weeks"},
+    {"id":"time-030","jp":"{今週|こんしゅう}","en":["this week"],"group":"weeks"},
+    {"id":"time-031","jp":"{来週|らいしゅう}","en":["next week"],"group":"weeks"},
+    {"id":"time-032","jp":"{毎週|まいしゅう}","en":["every week","weekly"],"group":"weeks"},
+    {"id":"time-033","jp":"{先月|せんげつ}","en":["last month","previous month"],"group":"months"},
+    {"id":"time-034","jp":"{今月|こんげつ}","en":["this month"],"group":"months"},
+    {"id":"time-035","jp":"{来月|らいげつ}","en":["next month"],"group":"months"},
+    {"id":"time-036","jp":"{毎月|まいつき}","en":["every month","monthly"],"group":"months","alt":["まいげつ"]},
+    {"id":"time-037","jp":"{去年|きょねん}","en":["last year","previous year"],"group":"years","note":"Years break the pattern: 去年, not 先年."},
+    {"id":"time-038","jp":"{今年|ことし}","en":["this year"],"group":"years","note":"Irregular reading: ことし, not こんねん."},
+    {"id":"time-039","jp":"{来年|らいねん}","en":["next year"],"group":"years"},
+    {"id":"time-040","jp":"{毎年|まいとし}","en":["every year","yearly","annually"],"group":"years","alt":["まいねん"]}
   ]
 }
