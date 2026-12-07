@@ -14,6 +14,12 @@
     {"id":"smalltalk-s08","parts":["{日本|にほん}の","{食|た}べ{物|もの}が","{大好|だいす}きです。"],"en":"I love Japanese [food].","words":["verbs-004"],"gap":"{食|た}べ{物|もの}"},
     {"id":"smalltalk-s09","parts":["{写真|しゃしん}を","{撮|と}りましょうか。"],"en":"Shall I [take] a photo for you?","words":["verbs-021"],"gap":"{撮|と}り"},
     {"id":"smalltalk-s10","parts":["とても","{楽|たの}しかった","です。"],"en":"It was a lot of [fun].","words":["adjectives-016"],"gap":"{楽|たの}しかった"},
-    {"id":"smalltalk-s11","parts":["また","どこかで","{会|あ}いましょう。"],"en":"Let's meet again somewhere.","words":[]}
+    {"id":"smalltalk-s11","parts":["また","どこかで","{会|あ}いましょう。"],"en":"Let's meet again somewhere.","words":[]},
+    {"id":"smalltalk-s12","parts":["よく","スキーに","{行|い}きますか。"],"en":"Do you [often] go skiing?","words":["time-042","ski-001","verbs-001"],"gap":"よく"},
+    {"id":"smalltalk-s13","parts":["お{酒|さけ}は","あまり","{飲|の}みません。"],"en":"I don't drink alcohol [much].","words":["food-005","time-045","verbs-005"],"gap":"あまり"},
+    {"id":"smalltalk-s14","parts":["{日本|にほん}には","{時々|ときどき}","{来|き}ます。"],"en":"I come to Japan [sometimes].","words":["time-043","verbs-002"],"gap":"{時々|ときどき}"},
+    {"id":"smalltalk-s15","parts":["{辛|から}い{物|もの}は","{全然|ぜんぜん}","{食|た}べられません。"],"en":"I can't eat spicy food [at all].","words":["food-025","time-046","verbs-004"],"gap":"{全然|ぜんぜん}"},
+    {"id":"smalltalk-s16","parts":["{北海道|ほっかいどう}には","{一度|いちど}も","{来|き}たことがありませんでした。"],"en":"I had [never] been to Hokkaido before.","words":["hokkaido-001","time-047","verbs-002"],"gap":"{一度|いちど}も"},
+    {"id":"smalltalk-s17","parts":["{週末|しゅうまつ}は","いつも","{何|なに}をしていますか。"],"en":"What do you [usually] do at the weekend?","words":["time-013","time-041"],"gap":"いつも"}
   ]
 }

@@ -43,6 +43,20 @@
     {"id":"time-037","jp":"{去年|きょねん}","en":["last year","previous year"],"group":"years","note":"Years break the pattern: 去年, not 先年."},
     {"id":"time-038","jp":"{今年|ことし}","en":["this year"],"group":"years","note":"Irregular reading: ことし, not こんねん."},
     {"id":"time-039","jp":"{来年|らいねん}","en":["next year"],"group":"years"},
-    {"id":"time-040","jp":"{毎年|まいとし}","en":["every year","yearly","annually"],"group":"years","alt":["まいねん"]}
+    {"id":"time-040","jp":"{毎年|まいとし}","en":["every year","yearly","annually"],"group":"years","alt":["まいねん"]},
+    {"id":"time-041","jp":"いつも","en":["always","usually"],"group":"frequency"},
+    {"id":"time-042","jp":"よく","en":["often","a lot","frequently"],"group":"frequency","note":"Also means \"well\": よく分かりません = I don't really understand."},
+    {"id":"time-043","jp":"{時々|ときどき}","en":["sometimes","now and then"],"group":"frequency"},
+    {"id":"time-044","jp":"たまに","en":["occasionally","once in a while"],"group":"frequency"},
+    {"id":"time-045","jp":"あまり","en":["not much","not very","not often"],"group":"frequency","note":"Needs a negative verb: あまり飲みません = I don't drink much."},
+    {"id":"time-046","jp":"{全然|ぜんぜん}","en":["not at all","never"],"group":"frequency","note":"Needs a negative verb: 全然分かりません = I don't understand at all."},
+    {"id":"time-047","jp":"{一度|いちど}も","en":["never (not even once)","not once"],"group":"frequency","note":"With a negative: 一度も行ったことがありません = I've never been."},
+    {"id":"time-048","jp":"{普段|ふだん}","en":["usually","normally","ordinarily"]},
+    {"id":"time-049","jp":"だいたい","en":["mostly","generally","about","roughly"]},
+    {"id":"time-050","jp":"また","en":["again","also"],"note":"またね / また明日 = see you (tomorrow)."},
+    {"id":"time-051","jp":"{久|ひさ}しぶり","en":["it's been a while","long time no see","for the first time in a long time"]},
+    {"id":"time-052","jp":"{一回|いっかい}","en":["once","one time"],"group":"times"},
+    {"id":"time-053","jp":"{二回|にかい}","en":["twice","two times"],"group":"times"},
+    {"id":"time-054","jp":"{何回|なんかい}","en":["how many times"],"group":"times"}
   ]
 }
