@@ -178,7 +178,18 @@ export function Settings() {
           Speed: <b>{settings.speechRate.toFixed(1)}×</b>
           <input type="range" min={0.5} max={1.3} step={0.1} value={settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
         </label>
-        <button className="btn small" onClick={() => speak('こんにちは、よろしくおねがいします', settings.speechRate)}>Test voice</button>
+        <label className="check">
+          <input type="checkbox" checked={settings.wakeBluetooth} onChange={(e) => set('wakeBluetooth', e.target.checked)} />
+          Bluetooth headphone fix
+        </label>
+        <p className="muted small">
+          Wakes Bluetooth headphones before speaking, so short words aren't lost (adds a moment before the first word). Turn
+          off if you only use the phone speaker.
+        </p>
+        <div className="row wrap">
+          <button className="btn small" onClick={() => speak('えき', settings.speechRate)}>Test: one word</button>
+          <button className="btn small" onClick={() => speak('こんにちは、よろしくおねがいします', settings.speechRate)}>Test: sentence</button>
+        </div>
         {speechAvailable() && !hasJapaneseVoice() && (
           <p className="warn small">No Japanese voice found. On Android: Settings → Text-to-speech → Google → install Japanese voice data.</p>
         )}

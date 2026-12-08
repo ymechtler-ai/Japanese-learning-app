@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { db, getSettings, saveSettings } from './lib/db';
 import { allDecks, syncBuiltinContent, type DeckMeta } from './lib/content';
+import { configureSpeech } from './lib/speech';
 import type { CardRow, PracticeCard, Settings, WordRow } from './lib/types';
 
 interface AppData {
@@ -65,6 +66,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [refresh],
   );
+
+  useEffect(() => {
+    if (state) configureSpeech({ wakeBluetooth: state.settings.wakeBluetooth });
+  }, [state?.settings.wakeBluetooth]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const value = useMemo<AppData | null>(() => {
     if (!state) return null;

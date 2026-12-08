@@ -20,8 +20,15 @@ async function fresh(opts = {}) {
   const ctx = await browser.newContext({ ...devices['Pixel 7'], acceptDownloads: true, ...opts });
   await ctx.addInitScript(() => {
     window.__spoken = [];
+    window.__spokenAt = [];
+    window.__wakeSignals = 0;
     const o = speechSynthesis.speak.bind(speechSynthesis);
-    speechSynthesis.speak = (u) => { window.__spoken.push(u.text); try { o(u); } catch {} };
+    speechSynthesis.speak = (u) => { window.__spoken.push(u.text); window.__spokenAt.push(performance.now()); try { o(u); } catch {} };
+    const C = window.AudioContext;
+    if (C) {
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...a) { if (this.loop) { window.__wakeSignals++; window.__wakeAt = performance.now(); } return start.apply(this, a); };
+    }
   });
   const p = await ctx.newPage();
   p.__errors = [];
@@ -235,7 +242,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     }
     check('R5', 'typed Japanese accepted as romaji, hiragana or katakana', jpTried > 5 && jpRight === jpTried, `${jpRight}/${jpTried}`);
     check('R5', 'typed English tolerates case and small typos', enTried > 5 && enRight === enTried, `${enRight}/${enTried}`);
-    check('R5', 'listening cards appear and play audio', listenTyped > 0 && (await p.evaluate(() => window.__spoken.length)) > 0, `${listenTyped} listening cards`);
+    check('R5', 'listening cards appear and play audio', listenTyped > 0 && (await p.waitForFunction(() => window.__spoken.length > 0, null, { timeout: 3000 }).then(() => true).catch(() => false)), `${listenTyped} listening cards`);
     await p.getByRole('button', { name: 'Done' }).click().catch(() => {});
     // synonym: ask for 朝食 (breakfast formal), type asagohan
     const target = words.find((w) => w.id === 'hotel-009');
@@ -261,29 +268,36 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await ctx.close();
   }
 
-  // ---------- Audio: Japanese -> English is read aloud when shown ----------
+  // ---------- Audio: Japanese -> English is read aloud when shown; Bluetooth wake-up ----------
   {
     const { ctx, p } = await fresh();
     await settingsSet(p, { directions: { recognition: true, recall: false, listening: false } });
     await tab(p, 'Study');
     await p.getByRole('button', { name: /Start review/ }).click();
-    await p.getByRole('button', { name: 'Show answer' }).waitFor(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: 'Show answer' }).waitFor(); await p.waitForTimeout(900);
     const onShow = await p.evaluate(() => window.__spoken.length);
+    const wake = await p.evaluate(() => ({ n: window.__wakeSignals, gap: window.__spokenAt[0] - window.__wakeAt }));
+    check('Audio', 'Bluetooth fix: a wake-up signal starts, then the word is spoken after a short pause', wake.n === 1 && wake.gap >= 400 && wake.gap < 900, JSON.stringify(wake));
     await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(300);
     const afterReveal = await p.evaluate(() => window.__spoken.length);
     check('Audio', 'JP -> EN card is read aloud when it appears (once, not again on reveal)', onShow === 1 && afterReveal === 1, `${onShow} then ${afterReveal}`);
     await p.getByRole('button', { name: 'Got it' }).click();
+    const t0 = await p.evaluate(() => performance.now());
+    await p.waitForTimeout(250);
+    const next = await p.evaluate((t) => ({ n: window.__spoken.length, delay: window.__spokenAt[1] - t, wakes: window.__wakeSignals }), t0);
+    check('Audio', 'Bluetooth fix: while awake, the next word plays straight away (no extra pause, no new signal)', next.n === 2 && next.delay < 200 && next.wakes === 1, JSON.stringify(next));
     await p.getByRole('button', { name: 'Read aloud' }).click(); await p.waitForTimeout(200);
     check('Audio', 'replay button on the JP -> EN card', (await p.evaluate(() => window.__spoken.length)) === 3);
     await p.getByRole('button', { name: 'End session' }).click();
-    await settingsSet(p, { readAloudOnShow: false });
-    await p.evaluate(() => (window.__spoken = []));
+    await settingsSet(p, { readAloudOnShow: false, wakeBluetooth: false });
+    await p.evaluate(() => { window.__spoken = []; window.__wakeSignals = 0; });
     await tab(p, 'Study');
     await p.getByRole('button', { name: /Start review/ }).click();
     await p.getByRole('button', { name: 'Show answer' }).waitFor(); await p.waitForTimeout(300);
     const silent = await p.evaluate(() => window.__spoken.length);
-    await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(150);
     check('Audio', 'setting off: silent until the answer is shown', silent === 0 && (await p.evaluate(() => window.__spoken.length)) === 1);
+    check('Audio', 'Bluetooth fix off: no signal, speech is immediate', (await p.evaluate(() => window.__wakeSignals)) === 0);
     await ctx.close();
   }
 
