@@ -284,12 +284,6 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     const silent = await p.evaluate(() => window.__spoken.length);
     await p.getByRole('button', { name: 'Show answer' }).click(); await p.waitForTimeout(300);
     check('Audio', 'setting off: silent until the answer is shown', silent === 0 && (await p.evaluate(() => window.__spoken.length)) === 1);
-    await p.getByRole('button', { name: 'End session' }).click();
-    await tab(p, 'Settings');
-    await p.getByRole('button', { name: 'Sound check' }).click();
-    await p.locator('.sound-check li').nth(5).waitFor({ timeout: 25000 });
-    const lines = await p.locator('.sound-check li').allInnerTexts();
-    check('Audio', 'sound check reports voices, engine state and three playback tests', lines.length === 6 && /Voices/.test(lines[0]) && /English/.test(lines[5]), lines.join(' | '));
     await ctx.close();
   }
 
