@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { db } from '../lib/db';
 import { exportBackup, importBackup } from '../lib/backup';
-import { hasJapaneseVoice, speak, speechAvailable } from '../lib/speech';
+import { hasJapaneseVoice, soundCheck, speak, speechAvailable, type SoundCheckStep } from '../lib/speech';
 import { DIRECTIONS, DIRECTION_LABEL, EXERCISES, EXERCISE_LABEL, type AnswerMode, type Settings as S } from '../lib/types';
 import { useApp } from '../state';
 
@@ -11,6 +11,8 @@ export function Settings() {
   const { settings, updateSettings, refresh, words } = useApp();
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [msg, setMsg] = useState('');
+  const [check, setCheck] = useState<SoundCheckStep[] | null>(null);
+  const [checking, setChecking] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -178,18 +180,31 @@ export function Settings() {
           Speed: <b>{settings.speechRate.toFixed(1)}×</b>
           <input type="range" min={0.5} max={1.3} step={0.1} value={settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
         </label>
-        <label className="check">
-          <input type="checkbox" checked={settings.wakeBluetooth} onChange={(e) => set('wakeBluetooth', e.target.checked)} />
-          Bluetooth headphone fix
-        </label>
-        <p className="muted small">
-          Wakes Bluetooth headphones before speaking, so short words aren't lost (adds a moment before the first word). Turn
-          off if you only use the phone speaker.
-        </p>
         <div className="row wrap">
           <button className="btn small" onClick={() => speak('えき', settings.speechRate)}>Test: one word</button>
           <button className="btn small" onClick={() => speak('こんにちは、よろしくおねがいします', settings.speechRate)}>Test: sentence</button>
+          <button
+            className="btn small"
+            disabled={checking}
+            onClick={async () => {
+              setChecking(true);
+              setCheck(null);
+              setCheck(await soundCheck(settings.speechRate));
+              setChecking(false);
+            }}
+          >
+            {checking ? 'Checking…' : 'Sound check'}
+          </button>
         </div>
+        {check && (
+          <ul className="sound-check small">
+            {check.map((c) => (
+              <li key={c.label}>
+                {c.ok ? '✅' : '❌'} <b>{c.label}:</b> {c.result}
+              </li>
+            ))}
+          </ul>
+        )}
         {speechAvailable() && !hasJapaneseVoice() && (
           <p className="warn small">No Japanese voice found. On Android: Settings → Text-to-speech → Google → install Japanese voice data.</p>
         )}

@@ -181,8 +181,6 @@ export interface Settings {
   /** Japanese → English: read the word aloud as soon as the card appears (read + hear). */
   readAloudOnShow: boolean;
   speechRate: number;
-  /** Wake Bluetooth headphones with a near-silent signal before speaking (see speech.ts). */
-  wakeBluetooth: boolean;
   disabledDecks: string[];
   customDecks: CustomDeck[];
   /** Sentence exercise types in use (at least one). */
@@ -204,7 +202,6 @@ export const DEFAULT_SETTINGS: Settings = {
   autoPlayAudio: true,
   readAloudOnShow: true,
   speechRate: 0.9,
-  wakeBluetooth: true,
   disabledDecks: [],
   customDecks: [{ id: 'mine', name: 'My Words', icon: '✏️' }],
   sentenceExercises: { read: true, gap: true, build: true, say: true },
