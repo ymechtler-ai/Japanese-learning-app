@@ -25,7 +25,12 @@ export function Home({
   useEffect(() => setNow(Date.now()), [cards]);
   const plan = useMemo(() => buildReviewSession({ words, cards, settings, now }, deckOrder), [words, cards, settings, deckOrder, now]);
   const extra = useMemo(
-    () => buildReviewSession({ words, cards, settings: { ...settings, newPerDay: countIntroducedToday(cards, now) + Math.max(5, Math.floor(settings.sessionSize / 2)) }, now: now }, deckOrder),
+    () =>
+      buildReviewSession(
+        { words, cards, settings: { ...settings, newPerDay: countIntroducedToday(cards, now) + Math.max(5, Math.floor(settings.sessionSize / 2)) }, now },
+        deckOrder,
+        { forceNew: true },
+      ),
     [words, cards, settings, deckOrder, now],
   );
   const weak = useMemo(() => buildWeakSession({ words, cards, settings, now }), [words, cards, settings, now]);
@@ -67,9 +72,18 @@ export function Home({
           <div className="stat"><b>{reviewedToday}</b><span>studied today</span></div>
         </div>
         {plan.items.length > 0 ? (
-          <button className="btn primary wide" onClick={() => start(plan.items, 'Review')}>
-            Start review · {plan.items.length} cards
-          </button>
+          <>
+            <button className="btn primary wide" onClick={() => start(plan.items, 'Review')}>
+              Start review · {plan.items.length} cards
+            </button>
+            {plan.newPaused === 'backlog' && (
+              <p className="muted small center">New words paused: catch up on {plan.dueCount} reviews first.</p>
+            )}
+            {plan.newPaused === 'learning' && (
+              <p className="muted small center">New words paused while {plan.learning} cards are still being learned.</p>
+            )}
+            {plan.newPaused === 'daily' && <p className="muted small center">That's all your new words for today.</p>}
+          </>
         ) : (
           <>
             <p className="center">Nothing due right now. 🎉</p>

@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs';
 import type { CardRow, Direction, Settings, WordRow } from './types';
+import { DIFFICULTY } from './types';
 import { DIRECTIONS } from './types';
 
 export { Rating, State };
@@ -54,7 +55,7 @@ export function applyRating(row: CardRow, grade: Grade, settings: Settings, now 
   const f = makeScheduler(settings, now, shortTerm);
   const { card } = f.next(reviveCard(row.fsrs), new Date(now), grade);
   // A wrong answer is already the stronger signal, so it clears the slow flag.
-  return { ...row, fsrs: card, due: card.due.getTime(), lastCorrect: grade === Rating.Again ? 0 : 1, slow: grade === Rating.Again ? 0 : row.slow };
+  return { ...row, fsrs: card, due: card.due.getTime(), lastCorrect: grade === Rating.Again ? 0 : 1, slow: grade === Rating.Again ? 0 : row.slow, shaky: 0 };
 }
 
 /** IndexedDB returns Dates fine, but backups (JSON) turn them into strings. */
@@ -109,6 +110,23 @@ export function isLeech(row: CardRow) {
   return row.fsrs.lapses >= LEECH_LAPSES;
 }
 
+/**
+ * A card you're likely to get wrong: never answered, wrong last time, being relearned after a
+ * lapse, sorted as "shaky" and not reviewed since, forgotten many times, or with a predicted
+ * recall under 80%. A word you got right a few minutes ago (still in its first learning steps)
+ * is not hard: you very likely still know it.
+ */
+export function isHardCard(c: CardRow, now = Date.now()): boolean {
+  return (
+    c.fsrs.state === State.New ||
+    c.fsrs.state === State.Relearning ||
+    c.lastCorrect === 0 ||
+    c.shaky === 1 ||
+    isLeech(c) ||
+    retrievability(c, now) < 0.8
+  );
+}
+
 export interface StudyItem {
   wordId: string;
   dir: Direction;
@@ -120,6 +138,16 @@ export interface BuildInput {
   cards: CardRow[];
   settings: Settings;
   now: number;
+}
+
+/**
+ * Directions a brand-new word starts with: Japanese → English (and listening if on). English →
+ * Japanese is added once the word has been recognised on an earlier day (see missingCards).
+ */
+export function firstStageDirections(settings: Settings): Direction[] {
+  const dirs = activeDirections(settings);
+  const first = dirs.filter((d) => d !== 'recall');
+  return first.length ? first : dirs;
 }
 
 function activeDirections(settings: Settings): Direction[] {
@@ -321,54 +349,120 @@ export function pickNewWords(words: WordRow[], cards: CardRow[], settings: Setti
   return out;
 }
 
+/** Share of a sentence session kept for new sentences when reviews are backed up (practice.ts). */
+export const NEW_SHARE = 0.3;
+
+export type NewPause = 'backlog' | 'learning' | 'daily' | null;
+
 export interface SessionPlan {
   items: StudyItem[];
   dueCount: number;
   newCount: number;
+  /** Hard cards in the session (new, being learned, wrong last time, likely forgotten). */
+  hardCount: number;
+  /** Why no new words were added, if they weren't. */
+  newPaused: NewPause;
+  /** Cards still being learned (learning/relearning). */
+  learning: number;
 }
 
-/** Share of a session kept for new cards (new words, newly enabled directions) when reviews are backed up. */
-export const NEW_SHARE = 0.3;
+/**
+ * Put the hard cards between easier ones: a few easy cards to warm up, then hard ones spread
+ * evenly through the rest (never two hard in a row while there are easy cards to separate them).
+ */
+export function interleave(easy: StudyItem[], hard: StudyItem[], warmUp = 3): StudyItem[] {
+  const out = easy.slice(0, Math.min(warmUp, easy.length));
+  const rest = easy.slice(out.length);
+  if (!hard.length) return [...out, ...rest];
+  // Gaps of easy cards: before the first hard card, between hard cards, after the last one.
+  const gaps = new Array(hard.length + 1).fill(0);
+  let left = rest.length;
+  // First make sure hard cards are separated (one easy card in each inner gap)...
+  for (let g = 1; g < hard.length && left > 0; g++, left--) gaps[g]++;
+  // ...then spread the remaining easy cards evenly over all gaps.
+  for (let i = 0; i < left; i++) gaps[Math.floor((i * gaps.length) / left) % gaps.length]++;
+  let e = 0;
+  for (let h = 0; h <= hard.length; h++) {
+    for (let k = 0; k < gaps[h]; k++) out.push(rest[e++]);
+    if (h < hard.length) out.push(hard[h]);
+  }
+  return out;
+}
 
 /**
- * A review session:
- * - due cards, weakest first
- * - new cards: brand-new words, and cards for a direction switched on later (e.g. listening)
- *   for words already being studied. If there are fewer due cards than the session size, new
- *   cards fill the rest; if reviews are backed up, they still get ~30% of the session so new
- *   material and listening keep coming. Due cards that don't fit stay due for the next session.
- * Then everything is spaced out (spreadSiblings).
+ * A word session with a comfortable mix (see DIFFICULTY for the per-setting limits):
+ * - hard cards (new, being learned, wrong last time, likely forgotten) fill at most a set share of
+ *   the session: hard due reviews first (weakest first), then new material
+ * - new words only when you're keeping up: not while more reviews are due than fit in a session,
+ *   nor while many cards are still being learned; at most a few per session and per day
+ * - a brand-new word starts with Japanese → English only (plus listening); English → Japanese is
+ *   added once it has been recognised on an earlier day
+ * - the rest are due cards you're likely to know, oldest first
+ * - easy cards first to warm up, hard ones spread out between them
+ * forceNew (the "Learn more" button) skips the keeping-up check.
  */
-export function buildReviewSession({ words, cards, settings, now }: BuildInput, deckOrder: string[]): SessionPlan {
+export function buildReviewSession(
+  { words, cards, settings, now }: BuildInput,
+  deckOrder: string[],
+  opts: { forceNew?: boolean } = {},
+): SessionPlan {
+  const prof = DIFFICULTY[settings.difficulty] ?? DIFFICULTY.balanced;
   const size = settings.sessionSize;
-  const dirs = activeDirections(settings);
-  const dirSet = new Set(dirs);
+  const dirSet = new Set(activeDirections(settings));
   const ok = new Set(studyableWords(words, settings).map((w) => w.id));
-  const due = cards
-    .filter((c) => ok.has(c.wordId) && dirSet.has(c.dir) && c.due <= now)
-    .sort((a, b) => priority(b, now) - priority(a, now));
+  const mine = cards.filter((c) => ok.has(c.wordId) && dirSet.has(c.dir));
+  const due = mine.filter((c) => c.due <= now);
+  const hardDue = due.filter((c) => isHardCard(c, now)).sort((a, b) => priority(b, now) - priority(a, now));
+  const easyDue = due
+    .filter((c) => !isHardCard(c, now))
+    .sort((a, b) => a.due - b.due || dailyJitter(a.id, now) - dailyJitter(b.id, now));
+  const learning = mine.filter((c) => c.fsrs.state === State.Learning || c.fsrs.state === State.Relearning).length;
 
-  // Candidates, each within its own daily limit
-  const added = missingCards(words, cards, settings).slice(0, Math.max(0, settings.newPerDay - countAddedDirectionsToday(cards, now)));
-  const wordAllowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
-  const candidates = pickNewWords(words, cards, settings, deckOrder, Math.min(wordAllowance, Math.ceil(size / dirs.length)), now);
+  const hardBudget = Math.max(1, Math.round(size * prof.hardShare));
+  const hard: StudyItem[] = hardDue.slice(0, hardBudget).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
+  let slots = hardBudget - hard.length;
 
-  // Room for new cards, shared between added directions and new words
-  const budget = due.length >= size ? Math.ceil(size * NEW_SHARE) : size - due.length;
-  let addedSlots = Math.min(added.length, candidates.length ? Math.ceil(budget / 2) : budget);
-  const newWords = candidates.slice(0, Math.floor((budget - addedSlots) / dirs.length));
-  addedSlots = Math.min(added.length, budget - newWords.length * dirs.length);
+  // New material, only when keeping up
+  let newPaused: NewPause = null;
+  if (!opts.forceNew && due.length > size) newPaused = 'backlog';
+  else if (!opts.forceNew && learning >= prof.maxLearning) newPaused = 'learning';
   const newItems: StudyItem[] = [];
-  for (const w of newWords) for (const d of dirs) newItems.push({ wordId: w.id, dir: d, isNew: true });
-  // All recognition cards of the new words before the recall/listening ones; within that, a
-  // daily shuffle rather than deck order.
-  newItems.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir) || dailyJitter(a.wordId, now) - dailyJitter(b.wordId, now));
+  let newCount = 0;
+  if (!newPaused && slots > 0) {
+    const first = firstStageDirections(settings);
+    const wordAllowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
+    const addedAllowance = Math.max(0, settings.newPerDay - countAddedDirectionsToday(cards, now));
+    const added = missingCards(words, cards, settings, now).slice(0, addedAllowance);
+    const candidates = pickNewWords(words, cards, settings, deckOrder, Math.min(wordAllowance, prof.newWordsPerSession), now);
+    // Share the slots: next-stage cards for words you know, then new words, then any slots left
+    let addedSlots = Math.min(added.length, candidates.length ? Math.ceil(slots / 2) : slots);
+    const newWords = candidates.slice(0, Math.floor((slots - addedSlots) / first.length));
+    addedSlots = Math.min(added.length, slots - newWords.length * first.length);
+    newItems.push(...added.slice(0, addedSlots));
+    const fresh: StudyItem[] = [];
+    for (const w of newWords) for (const d of first) fresh.push({ wordId: w.id, dir: d, isNew: true });
+    fresh.sort((a, b) => DIRECTIONS.indexOf(a.dir) - DIRECTIONS.indexOf(b.dir) || dailyJitter(a.wordId, now) - dailyJitter(b.wordId, now));
+    newItems.push(...fresh);
+    newCount = newWords.length;
+    slots -= newItems.length;
+    if (!newItems.length && wordAllowance === 0) newPaused = 'daily';
+  }
+  hard.push(...newItems);
 
-  const dueItems = due
-    .slice(0, size - addedSlots - newItems.length)
-    .map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
-  const items = [...dueItems, ...added.slice(0, addedSlots), ...newItems];
-  return { items: spreadSiblings(items, SIBLING_GAP, groupLookup(words)), dueCount: due.length, newCount: newWords.length };
+  const easyRoom = size - hard.length;
+  const easy: StudyItem[] = easyDue.slice(0, easyRoom).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
+  // Few familiar cards to mix in? Allow more hard reviews, but never more hard than easy.
+  const extra = Math.max(0, Math.min(hardDue.length - hardBudget, easy.length - hard.length, size - easy.length - hard.length));
+  if (extra > 0) hard.splice(hardBudget, 0, ...hardDue.slice(hardBudget, hardBudget + extra).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false })));
+
+  return {
+    items: spreadSiblings(interleave(easy, hard), SIBLING_GAP, groupLookup(words)),
+    dueCount: due.length,
+    newCount,
+    hardCount: hard.length,
+    newPaused,
+    learning,
+  };
 }
 
 /** Practise the weakest started cards regardless of due date. */
@@ -390,19 +484,29 @@ export function buildWeakSession({ words, cards, settings, now }: BuildInput): S
 }
 
 /**
- * Started words that have no card yet for a direction switched on later in settings (e.g.
- * listening). Words you know best come first: hearing a word you can already read is the
- * easiest way into a new direction.
+ * Next cards for words you've already started:
+ * - English → Japanese for a word once its Japanese → English card was learned on an earlier day
+ *   (new words start with recognition only)
+ * - any direction switched on later in settings (e.g. listening)
+ * Words you know best come first.
  */
-export function missingCards(words: WordRow[], cards: CardRow[], settings: Settings): StudyItem[] {
-  const have = new Set(cards.map((c) => c.id));
+export function missingCards(words: WordRow[], cards: CardRow[], settings: Settings, now = Date.now()): StudyItem[] {
+  const byId = new Map(cards.map((c) => [c.id, c]));
   const best = new Map<string, number>();
   for (const c of cards) best.set(c.wordId, Math.max(best.get(c.wordId) ?? 0, c.fsrs.stability));
+  const dirs = activeDirections(settings);
+  const staged = dirs.includes('recall') && firstStageDirections(settings).every((d) => d !== 'recall');
+  const today = dayKey(now);
   const out: { item: StudyItem; s: number }[] = [];
   for (const w of studyableWords(words, settings)) {
     if (!best.has(w.id)) continue;
-    for (const d of activeDirections(settings)) {
-      if (!have.has(cardId(w.id, d))) out.push({ item: { wordId: w.id, dir: d, isNew: true }, s: best.get(w.id)! });
+    for (const d of dirs) {
+      if (byId.has(cardId(w.id, d))) continue;
+      if (d === 'recall' && staged) {
+        const rec = byId.get(cardId(w.id, 'recognition'));
+        if (!rec || rec.fsrs.state !== State.Review || dayKey(rec.introducedAt) === today) continue;
+      }
+      out.push({ item: { wordId: w.id, dir: d, isNew: true }, s: best.get(w.id)! });
     }
   }
   return out.sort((a, b) => b.s - a.s).map((x) => x.item);

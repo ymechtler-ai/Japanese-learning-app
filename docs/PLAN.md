@@ -29,9 +29,23 @@ yet or keeps getting wrong, not to words already known.
 - **Scheduling:** FSRS (`ts-fsrs`), with a 90% retention target by default.
   - Session = due cards sorted by *weakness* (forgetting probability + times forgotten +
     wrong last time), then new words within the daily allowance.
-  - If reviews are backed up, ~30% of each session is still kept for new cards (new words and
-    cards for a direction switched on later, e.g. listening), so they never stall. Added
-    directions arrive best-known words first, up to the new-words-per-day number each day.
+  - **Comfortable mix** (Settings → Session difficulty: Gentle / Balanced / Challenging). Hard
+    cards (never answered, wrong last time, being relearned, sorted as Shaky, leeches, or
+    predicted recall under 80%) fill at most 6 / 8 / 10 of 20 cards: hard reviews first, then
+    new material. The rest are due cards you likely know, oldest first. Sessions open with 3
+    easy cards and hard ones are spread out between easy ones.
+  - **New words only when keeping up:** paused while more reviews are due than fit in a session
+    or while 12 / 18 / 25 cards are still being learned (the home screen says why); at most
+    5 / 7 / 10 new words per session, plus the daily maximum. "Learn more" overrides the pause.
+  - **Staged directions:** a new word starts with Japanese → English (plus listening);
+    English → Japanese is added once it was recognised on an earlier day.
+  - **Gentle retries:** a missed card comes back once (twice if brand new; Challenging allows 2
+    for reviews), at least 6 cards later, and not at all once the session has had 4 / 6 / 8
+    misses. "Shaky" sorted words come back over 2–3 days and count as hard.
+  - Tuned with a 2-week simulation (2 sessions/day, new words known 45% of the time): the old
+    rules gave 27-card sessions (7 retries), 72% right first time and a backlog of 78 growing;
+    Balanced gives 21 cards (3 retries), 79% right, a stable backlog of ~17, and the same
+    number of words learned solidly (56 vs 55).
   - Missed cards come back again later in the same session (up to 3 times).
   - Ties are broken by a stable daily shuffle, never deck order.
   - A word's two directions are kept 4+ cards apart (Japanese → English first).

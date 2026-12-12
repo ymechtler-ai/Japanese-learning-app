@@ -64,6 +64,8 @@ export interface CardRow {
   lastCorrect?: 0 | 1;
   /** 1 when the last flip-card answer was right but took much longer than usual to recall. */
   slow?: 0 | 1;
+  /** 1 when sorted as "Shaky" and not reviewed since: treated as a hard card until then. */
+  shaky?: 0 | 1;
 }
 
 export interface ReviewLogRow {
@@ -170,6 +172,35 @@ export interface CustomDeck {
 
 export type AnswerMode = 'self' | 'type';
 
+export type Difficulty = 'gentle' | 'balanced' | 'challenging';
+
+/**
+ * How demanding word sessions are. Hard cards = new, still being learned, wrong last time, or
+ * likely forgotten; the rest of a session is cards you're likely to know.
+ */
+export interface DifficultyProfile {
+  label: string;
+  description: string;
+  /** Max share of a session's cards that are hard. */
+  hardShare: number;
+  /** Max new words introduced in one session. */
+  newWordsPerSession: number;
+  /** No new words while this many cards are still being learned. */
+  maxLearning: number;
+  /** In-session retries for a missed card: brand-new card / review. */
+  retriesNew: number;
+  retriesReview: number;
+  /** Stop retrying once a session has had this many misses. */
+  missBrake: number;
+}
+
+export const DIFFICULTY: Record<Difficulty, DifficultyProfile> = {
+  // Tuned with a 2-week simulation (see docs/PLAN.md): ~80% right first time and no growing backlog.
+  gentle: { label: 'Gentle', description: 'up to 6 in 20 cards new or hard, new words slowly', hardShare: 0.3, newWordsPerSession: 5, maxLearning: 12, retriesNew: 1, retriesReview: 1, missBrake: 4 },
+  balanced: { label: 'Balanced', description: 'up to 8 in 20 cards new or hard', hardShare: 0.4, newWordsPerSession: 7, maxLearning: 18, retriesNew: 2, retriesReview: 1, missBrake: 6 },
+  challenging: { label: 'Challenging', description: 'up to 10 in 20 cards new or hard, faster progress', hardShare: 0.5, newWordsPerSession: 10, maxLearning: 25, retriesNew: 2, retriesReview: 2, missBrake: 8 },
+};
+
 export interface Settings {
   directions: Record<Direction, boolean>;
   answerMode: Record<Direction, AnswerMode>;
@@ -190,6 +221,8 @@ export interface Settings {
   sentenceSessionSize: number;
   /** Conversations: show the other person's words as text (off = listen only). */
   showTheirText: boolean;
+  /** How demanding word sessions are (see DIFFICULTY). */
+  difficulty: Difficulty;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -209,6 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newSentencesPerDay: 5,
   sentenceSessionSize: 10,
   showTheirText: true,
+  difficulty: 'balanced',
 };
 
 /** Merge stored settings over the defaults so settings added in later versions get sensible values. */

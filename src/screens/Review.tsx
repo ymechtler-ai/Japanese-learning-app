@@ -11,17 +11,19 @@ import { db } from '../lib/db';
 import { DEFAULT_THINK_MS, hesitation, thinkBaseline, type Baseline } from '../lib/hesitation';
 import type { StudyItem } from '../lib/srs';
 import type { WordRow } from '../lib/types';
+import { DIFFICULTY } from '../lib/types';
 import { useApp } from '../state';
 
 interface QueueItem extends StudyItem {
   attempt: number;
+  /** The card was brand new when the session started (gets one more retry). */
+  wasNew?: boolean;
 }
 
-const MAX_RETRIES = 3;
 
 export function Review({ items, title, onExit }: { items: StudyItem[]; title: string; onExit: () => void }) {
   const { wordsById, words, settings, refresh } = useApp();
-  const [queue, setQueue] = useState<QueueItem[]>(() => items.map((i) => ({ ...i, attempt: 0 })));
+  const [queue, setQueue] = useState<QueueItem[]>(() => items.map((i) => ({ ...i, attempt: 0, wasNew: i.isNew })));
   const [pos, setPos] = useState(0);
   const [phase, setPhase] = useState<'question' | 'answer'>('question');
   const [typed, setTyped] = useState('');
@@ -139,11 +141,15 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
       if (!missed.includes(word.id)) setMissed((m) => [...m, word.id]);
       // Retry later in this session, but only if other cards come first: a retry straight after
       // seeing the answer tests nothing. Otherwise it stays due for the next session and the drill.
+      // Gentle retries: one (two for a brand-new card), well behind, and none once the session has
+      // had a run of misses: those come back next session and in the weak-words drill instead.
+      const prof = DIFFICULTY[settings.difficulty] ?? DIFFICULTY.balanced;
+      const allowed = item.wasNew ? prof.retriesNew : prof.retriesReview;
       const othersLeft = queue.slice(pos + 1).filter((q) => q.wordId !== item.wordId).length;
-      if (item.attempt < MAX_RETRIES && othersLeft >= 2) {
+      if (item.attempt < allowed && tally.wrong + 1 < prof.missBrake && othersLeft >= 2) {
         setQueue((q) => {
           const next = [...q];
-          next.splice(reinsertPosition(next, pos, item.wordId), 0, { ...item, attempt: item.attempt + 1, isNew: false });
+          next.splice(reinsertPosition(next, pos, item.wordId, 6), 0, { ...item, attempt: item.attempt + 1, isNew: false });
           return next;
         });
       }

@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, reinsertPosition, spreadSiblings, wordStatus, countIntroducedToday, countAddedDirectionsToday, type StudyItem } from '../lib/srs';
+import { applyRating, buildReviewSession, buildWeakSession, maxIntervalFor, newCardRow, Rating, reinsertPosition, spreadSiblings, wordStatus, countIntroducedToday, countAddedDirectionsToday, interleave, isHardCard, pickNewWords, State, type StudyItem } from '../lib/srs';
+import type { CardRow, Direction } from '../lib/types';
 import { DEFAULT_SETTINGS, type Settings, type WordRow } from '../lib/types';
 
 const DAY = 86_400_000;
 const now = new Date('2026-12-10T12:00:00').getTime();
 const word = (id: string, deck = 'food'): WordRow => ({ id, jp: id, en: [id], deck, source: 'builtin', retired: 0, addedAt: 0 });
 const settings: Settings = { ...DEFAULT_SETTINGS, directions: { recognition: true, recall: false, listening: false } };
+/** A card you know well (high stability, reviewed), due at `due`. */
+const known = (wordId: string, dir: Direction, due: number, at = due - 10 * DAY): CardRow => {
+  const c = applyRating(newCardRow(wordId, dir, at - 30 * DAY), Rating.Easy, DEFAULT_SETTINGS, at - 30 * DAY, false);
+  return { ...c, fsrs: { ...c.fsrs, stability: 200, state: State.Review, last_review: new Date(at), due: new Date(due) }, due };
+};
 
 describe('session building', () => {
   it('puts weak due cards first and never shows cards that are not due', () => {
@@ -20,12 +26,21 @@ describe('session building', () => {
     expect(plan.items.map((i) => i.wordId)).toEqual(['b', 'a']);
   });
 
-  it('adds new words up to the daily allowance, recognition before recall', () => {
+  it('introduces new words with Japanese -> English only, within the daily allowance', () => {
     const words = ['a', 'b', 'c', 'd'].map((id) => word(id));
     const s: Settings = { ...DEFAULT_SETTINGS, newPerDay: 2 };
     const plan = buildReviewSession({ words, cards: [], settings: s, now }, ['food']);
     expect(plan.newCount).toBe(2);
-    expect(plan.items.map((i) => `${i.wordId}:${i.dir}`)).toEqual(['a:recognition', 'b:recognition', 'a:recall', 'b:recall']);
+    expect(plan.items.map((i) => `${i.wordId}:${i.dir}`)).toEqual(['a:recognition', 'b:recognition']);
+  });
+
+  it('adds English -> Japanese once the word was recognised on an earlier day, not the same day', () => {
+    const words = [word('a'), word('b')]; // both already started, so no brand-new words compete
+    const s: Settings = { ...DEFAULT_SETTINGS, newPerDay: 5 };
+    const yesterday = { ...known('a', 'recognition', now + DAY), introducedAt: now - DAY };
+    const today = { ...known('b', 'recognition', now + DAY), introducedAt: now - 3_600_000 };
+    const items = buildReviewSession({ words, cards: [yesterday, today], settings: s, now }, ['food']).items;
+    expect(items.map((i) => `${i.wordId}:${i.dir}`)).toEqual(['a:recall']);
   });
 
   it('skips suspended, retired and disabled-deck words', () => {
@@ -61,13 +76,9 @@ describe('trip mode', () => {
 
 describe('same word in both directions', () => {
   const both: Settings = { ...DEFAULT_SETTINGS, newPerDay: 0 };
-  // 6 words studied together a while ago: each word's two cards end up with near-identical weakness
+  // 6 well-known words, both directions due together
   const words = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => word(id));
-  const cards = words.flatMap((w, i) =>
-    (['recall', 'recognition'] as const).map((dir) =>
-      applyRating(newCardRow(w.id, dir, now - 20 * DAY), i % 2 ? Rating.Good : Rating.Again, both, now - 20 * DAY),
-    ),
-  );
+  const cards = words.flatMap((w) => (['recall', 'recognition'] as const).map((dir) => known(w.id, dir, now - DAY)));
 
   it('never puts a word right after itself and shows recognition before recall', () => {
     const items = buildReviewSession({ words, cards, settings: both, now }, ['food']).items;
@@ -107,10 +118,10 @@ describe('spacing helpers', () => {
 describe('confusable groups', () => {
   const now2 = new Date('2026-12-12T12:00:00').getTime();
   const gw = (id: string, group?: string): WordRow => ({ ...word(id, 'directions'), group });
-  // ここ/そこ/あそこ/どこ + 12 unrelated words, all sorted "shaky" together so they tie
+  // ここ/そこ/あそこ/どこ + 12 unrelated words, all due together so they tie
   const words = [gw('d-009', 'here'), gw('d-010', 'here'), gw('d-011', 'here'), gw('d-001', 'here'), ...'abcdefghijkl'.split('').map((x) => gw(`x-${x}`))];
   const s1: Settings = { ...settings, newPerDay: 0 };
-  const cards = words.map((w) => applyRating(newCardRow(w.id, 'recognition', now2 - 3 * DAY, true), Rating.Hard, s1, now2 - 3 * DAY));
+  const cards = words.map((w) => known(w.id, 'recognition', now2 - DAY));
 
   it('keeps group members at least 3 cards apart', () => {
     const items = buildReviewSession({ words, cards, settings: s1, now: now2 }, ['directions']).items;
@@ -126,49 +137,103 @@ describe('confusable groups', () => {
 
   it('introduces at most 2 new words per group per day', () => {
     const s2: Settings = { ...settings, newPerDay: 10 };
-    const plan = buildReviewSession({ words, cards: [], settings: s2, now: now2 }, ['directions']);
-    expect(plan.items.filter((i) => i.wordId.startsWith('d-'))).toHaveLength(2);
-    expect(plan.newCount).toBe(10); // the other slots go to words outside the group
+    const picked = pickNewWords(words, [], s2, ['directions'], 10, now2);
+    expect(picked.filter((w) => w.id.startsWith('d-'))).toHaveLength(2);
+    expect(picked).toHaveLength(10); // the other slots go to words outside the group
     // later the same day, the group is full; tomorrow two more come in
-    const introduced = plan.items.map((i) => newCardRow(i.wordId, i.dir, now2));
-    const later = buildReviewSession({ words, cards: introduced, settings: s2, now: now2 + 3_600_000 }, ['directions']);
-    expect(later.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(0);
-    const tomorrow = buildReviewSession({ words, cards: introduced, settings: s2, now: now2 + DAY }, ['directions']);
-    expect(tomorrow.items.filter((i) => i.isNew && i.wordId.startsWith('d-'))).toHaveLength(2);
+    const introduced = picked.map((w) => newCardRow(w.id, 'recognition', now2));
+    expect(pickNewWords(words, introduced, s2, ['directions'], 10, now2 + 3_600_000).filter((w) => w.id.startsWith('d-'))).toHaveLength(0);
+    expect(pickNewWords(words, introduced, s2, ['directions'], 10, now2 + DAY).filter((w) => w.id.startsWith('d-'))).toHaveLength(2);
+  });
+});
+
+describe('a comfortable mix of cards', () => {
+  const now4 = new Date('2026-12-20T12:00:00').getTime();
+  const many = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => word(`${prefix}${String(i).padStart(2, '0')}`));
+  const easyWords = many('e', 30);
+  const hardWords = many('h', 30);
+  const newWords = many('n', 10);
+  const all = [...easyWords, ...hardWords, ...newWords];
+  const s: Settings = { ...settings }; // balanced, 20 cards
+  const easyCards = easyWords.map((w, i) => known(w.id, 'recognition', now4 - (30 - i) * 3_600_000));
+  const hardCards = hardWords.map((w) => ({ ...known(w.id, 'recognition', now4 - DAY), lastCorrect: 0 as const }));
+
+  it('caps hard cards (8 of 20 on Balanced) and fills the rest with familiar cards, oldest first', () => {
+    const plan = buildReviewSession({ words: all, cards: [...easyCards, ...hardCards], settings: s, now: now4 }, ['food']);
+    expect(plan.items).toHaveLength(20);
+    const hard = plan.items.filter((i) => i.wordId.startsWith('h'));
+    expect(hard).toHaveLength(8);
+    expect(plan.hardCount).toBe(8);
+    const easyPicked = plan.items.filter((i) => i.wordId.startsWith('e')).map((i) => i.wordId).sort();
+    expect(easyPicked).toEqual(easyWords.slice(0, 12).map((w) => w.id)); // the 12 most overdue
+  });
+
+  it('warms up with easy cards and never puts two hard cards in a row', () => {
+    const items = buildReviewSession({ words: all, cards: [...easyCards, ...hardCards], settings: s, now: now4 }, ['food']).items;
+    const isHard = items.map((i) => i.wordId.startsWith('h'));
+    expect(isHard.slice(0, 3)).toEqual([false, false, false]);
+    for (let i = 1; i < isHard.length; i++) expect(isHard[i] && isHard[i - 1], `positions ${i - 1},${i}`).toBe(false);
+  });
+
+  it('pauses new words while more reviews are due than fit in a session', () => {
+    const plan = buildReviewSession({ words: all, cards: [...easyCards, ...hardCards], settings: s, now: now4 }, ['food']);
+    expect(plan.newPaused).toBe('backlog');
+    expect(plan.items.some((i) => i.isNew)).toBe(false);
+    // "Learn more" overrides it
+    const forced = buildReviewSession({ words: all, cards: [...easyCards.slice(0, 5)], settings: s, now: now4 }, ['food'], { forceNew: true });
+    expect(forced.newCount).toBeGreaterThan(0);
+  });
+
+  it('pauses new words while many cards are still being learned', () => {
+    const learning = hardWords.slice(0, 18).map((w) => applyRating(newCardRow(w.id, 'recognition', now4 - 600_000), Rating.Good, s, now4 - 600_000));
+    expect(learning.every((c) => c.fsrs.state === State.Learning)).toBe(true);
+    const plan = buildReviewSession({ words: all, cards: learning, settings: s, now: now4 }, ['food']);
+    expect(plan.newPaused).toBe('learning');
+  });
+
+  it('adds at most a few new words per session when keeping up', () => {
+    const plan = buildReviewSession({ words: all, cards: easyCards.slice(0, 10), settings: { ...s, newPerDay: 50 }, now: now4 }, ['food']);
+    expect(plan.newCount).toBe(7); // balanced
+    const gentle = buildReviewSession({ words: all, cards: easyCards.slice(0, 10), settings: { ...s, newPerDay: 50, difficulty: 'gentle' }, now: now4 }, ['food']);
+    expect(gentle.newCount).toBe(5);
+  });
+
+  it('treats sorted-as-shaky words as hard until reviewed', () => {
+    const c = { ...known('x', 'recognition', now4), shaky: 1 as const };
+    expect(isHardCard(c, now4)).toBe(true);
+    expect(isHardCard(applyRating(c, Rating.Good, s, now4), now4 + 60_000)).toBe(false);
+  });
+
+  it('interleaves hard cards evenly after a warm-up', () => {
+    const e = (n: number) => Array.from({ length: n }, (_, i) => ({ wordId: `e${i}`, dir: 'recognition' as const, isNew: false }));
+    const h = (n: number) => Array.from({ length: n }, (_, i) => ({ wordId: `h${i}`, dir: 'recognition' as const, isNew: false }));
+    const out = interleave(e(14), h(6)).map((i) => (i.wordId[0] === 'h' ? 'H' : '.')).join('');
+    expect(out).toMatch(/^\.\.\./);
+    expect(out).not.toMatch(/HH/);
+    expect(out.replace(/\./g, '')).toHaveLength(6);
   });
 });
 
 describe('turning on listening (or any direction) later', () => {
   const now3 = new Date('2026-12-14T12:00:00').getTime();
-  const s0: Settings = { ...DEFAULT_SETTINGS, directions: { recognition: true, recall: true, listening: false } };
   const sOn: Settings = { ...DEFAULT_SETTINGS, newPerDay: 15, directions: { recognition: true, recall: true, listening: true } };
-  // 30 started words, both directions due: a backlog bigger than a session
   const words = Array.from({ length: 40 }, (_, i) => word(`w-${String(i).padStart(2, '0')}`));
-  const cards = words.slice(0, 30).flatMap((w) =>
-    (['recognition', 'recall'] as const).map((dir) => applyRating(newCardRow(w.id, dir, now3 - 5 * DAY), Rating.Good, s0, now3 - 5 * DAY)),
-  );
+  // 30 well-known words in both directions, not due yet: you're caught up
+  const cards = words.slice(0, 30).flatMap((w) => (['recognition', 'recall'] as const).map((dir) => known(w.id, dir, now3 + DAY)));
 
-  it('still mixes some listening cards and new words in when reviews are backed up', () => {
-    const plan = buildReviewSession({ words, cards, settings: sOn, now: now3 }, ['food']);
-    expect(plan.dueCount).toBeGreaterThan(sOn.sessionSize);
-    expect(plan.items).toHaveLength(sOn.sessionSize);
-    const started = new Set(cards.map((c) => c.wordId));
-    const listeningForStarted = plan.items.filter((i) => i.dir === 'listening' && started.has(i.wordId));
-    expect(listeningForStarted.length).toBe(3);
-    expect(plan.newCount).toBe(1); // 1 new word x 3 directions
-    expect(plan.items.filter((i) => !i.isNew)).toHaveLength(14); // 70% still reviews
+  it('adds listening cards for words you already know, best-known first, within the hard-card room', () => {
+    const strong = cards.map((c) => (c.wordId === 'w-17' ? { ...c, fsrs: { ...c.fsrs, stability: 500 } } : c));
+    const plan = buildReviewSession({ words: words.slice(0, 30), cards: strong, settings: sOn, now: now3 }, ['food']);
+    const listening = plan.items.filter((i) => i.dir === 'listening');
+    expect(listening).toHaveLength(8); // balanced: 8 of 20
+    expect(listening.some((i) => i.wordId === 'w-17')).toBe(true);
   });
 
-  it('adds listening to the best-known words first', () => {
-    const strong = cards.map((c) => (c.wordId === 'w-17' ? { ...c, fsrs: { ...c.fsrs, stability: 50 } } : c));
-    const plan = buildReviewSession({ words, cards: strong, settings: sOn, now: now3 }, ['food']);
-    expect(plan.items.some((i) => i.wordId === 'w-17' && i.dir === 'listening')).toBe(true);
-  });
-
-  it('uses all the room for listening when reviews are caught up and no new words are left', () => {
-    const caughtUp = cards.map((c) => ({ ...c, due: now3 + DAY }));
-    const plan = buildReviewSession({ words: words.slice(0, 30), cards: caughtUp, settings: sOn, now: now3 }, ['food']);
-    expect(plan.items.filter((i) => i.dir === 'listening')).toHaveLength(15); // daily limit = newPerDay
+  it('pauses them too while reviews are backed up', () => {
+    const backlog = cards.map((c) => ({ ...c, due: now3 - DAY }));
+    const plan = buildReviewSession({ words, cards: backlog, settings: sOn, now: now3 }, ['food']);
+    expect(plan.newPaused).toBe('backlog');
+    expect(plan.items.some((i) => i.dir === 'listening')).toBe(false);
   });
 
   it("doesn't count a listening card on an old word as a new word today", () => {

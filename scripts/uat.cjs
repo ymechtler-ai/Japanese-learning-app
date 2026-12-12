@@ -84,25 +84,30 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     check('R6', '16 starter decks listed', (await p.locator('.card.deck').filter({ hasText: 'words ·' }).count()) >= 16, await p.locator('.card.deck b').allInnerTexts());
     await tab(p, 'Study');
     const startLabel = await p.getByRole('button', { name: /Start review/ }).innerText();
-    check('R2', 'first session offers 20 cards (10 new words x 2 directions)', /20 cards/.test(startLabel), startLabel);
+    check('R2', 'first session: 7 new words, Japanese -> English only (Balanced)', /7 cards/.test(startLabel), startLabel);
     await p.getByRole('button', { name: /Start review/ }).click();
     const seen = [];
+    let missedPrompt = null;
     for (let i = 0; i < 200; i++) {
       const s = await state(p); if (s === 'done') break;
-      seen.push(`${s}:${await card(p)}`);
-      await answer(p, { grade: i % 5 === 0 ? 'Forgot' : 'Got it' });
+      const c = await card(p);
+      seen.push(`${s}:${c}`);
+      if (i === 0) missedPrompt = c;
+      await answer(p, { grade: c === missedPrompt ? 'Forgot' : 'Got it' });
     }
     const summary = await p.locator('.summary').innerText();
-    check('R2', 'missed cards repeat in-session and summary lists them', /Words you missed/.test(summary) && seen.length > 20, `${seen.length} answers`);
+    const retries = seen.filter((x) => x.endsWith(':' + missedPrompt)).length - 1;
+    check('R2', 'a missed new word is retried (at most twice, never back to back) and listed in the summary', /Words you missed/.test(summary) && retries >= 1 && retries <= 2, `${seen.length} answers, ${retries} retries`);
+    check('R2', 'no English -> Japanese cards for brand-new words', seen.every((x) => x.startsWith('self:')), seen.join(' | '));
     let adj = 0; for (let i = 1; i < seen.length; i++) if (seen[i] === seen[i - 1]) adj++;
     check('R2', 'no card shown twice in a row', adj === 0, adj);
     await p.getByRole('button', { name: 'Done' }).click();
     const cards = await db(p, 'cards'); const logs = await db(p, 'logs');
-    check('R2', 'progress saved per word and direction', cards.length === 20 && logs.length === seen.length, `${cards.length} cards, ${logs.length} logs`);
+    check('R2', 'progress saved per word and direction', cards.length === 7 && logs.length === seen.length, `${cards.length} cards, ${logs.length} logs`);
     await p.reload(); await p.locator('.tabbar').waitFor();
-    check('R2', 'progress survives reload', (await db(p, 'cards')).length === 20);
+    check('R2', 'progress survives reload', (await db(p, 'cards')).length === 7);
     const home = await p.locator('.card').first().innerText();
-    check('R2', 'home shows studied today', /20\s*studied today/.test(home), home.replace(/\n/g, ' '));
+    check('R2', 'home shows studied today', /7\s*studied today/.test(home), home.replace(/\n/g, ' '));
     // weak drill picks the missed ones
     const drill = p.getByRole('button', { name: /Drill \d+ weak/ });
     check('R2', 'weak-words drill offered after misses', await drill.isVisible(), await p.locator('.card', { hasText: 'Drill weak words' }).innerText());
@@ -112,7 +117,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     check('R2', 'progress screen shows struggling words and activity', /Words you struggle with/.test(stats) && !/Nothing yet/.test(stats), '');
     await p.screenshot({ path: `${SHOTS}/uat-stats.png`, fullPage: true });
     // nothing due and today's new words used up -> learn more
-    await settingsSet(p, { newPerDay: 10 });
+    await settingsSet(p, { newPerDay: 7 });
     await tab(p, 'Study');
     const allCards = await db(p, 'cards');
     await dbPut(p, 'cards', allCards.map((c) => ({ ...c, due: Date.now() + 86400000 * 3, fsrs: { ...c.fsrs, due: new Date(Date.now() + 86400000 * 3) } })));
@@ -140,7 +145,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     const knownGroups = groups.filter((g) => g.every((d) => d >= 4));
     const shakyGroups = groups.filter((g) => g.every((d) => d >= 0.9 && d <= 3.5));
     check('R3', '"Know it": both directions first due in ~a week', knownGroups.length === 2, JSON.stringify(groups.map((g) => g.map((d) => d.toFixed(1)))));
-    check('R3', '"Shaky": back in a day or two', shakyGroups.length === 2);
+    check('R3', '"Shaky": back in 2-3 days, spread out, and treated as hard until reviewed', shakyGroups.length === 2 && cards.filter((c) => c.shaky === 1).length === 4, JSON.stringify(groups.map((g) => g.map((d) => d.toFixed(1)))));
     check('R3', '"New to me": no cards, left for normal study', ids.length === 4 && words.filter((w) => w.triaged).length === 5);
     await tab(p, 'Study');
     await p.getByRole('button', { name: /Start review/ }).click();
@@ -148,7 +153,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     for (let i = 0; i < 200; i++) { const s = await state(p); if (s === 'done') break; sessionWords.push(await card(p)); await answer(p); }
     const sortedKnown = order.slice(0, 4).map((t) => t.replace(/\s/g, ''));
     check('R3', 'sorted words do not appear in today\'s session', !sessionWords.some((t) => sortedKnown.includes(t.replace(/\s/g, ''))), sessionWords.slice(0, 5).join(' | '));
-    check('R3', 'sorted words do not use up the new-word allowance', (await db(p, 'cards')).length - 8 === 20, (await db(p, 'cards')).length);
+    check('R3', 'sorted words do not use up the new-word allowance', (await db(p, 'cards')).length - 8 === 7, (await db(p, 'cards')).length);
     await ctx.close();
   }
 
@@ -186,8 +191,15 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
   {
     const { ctx, p } = await fresh();
     await settingsSet(p, { directions: { recognition: true, recall: true, listening: true }, answerMode: { recognition: 'type', recall: 'type', listening: 'type' }, newPerDay: 15 });
-    // make the first new words known: Places & Directions only
+    // words you already know, due now: 10 for Japanese -> English, 10 for English -> Japanese
     const words = await db(p, 'words');
+    {
+      const t = Date.now();
+      const known = (id, dir) => ({ id: `${id}|${dir}`, wordId: id, dir, fsrs: { due: new Date(t - 1000), stability: 200, difficulty: 5, elapsed_days: 10, scheduled_days: 10, learning_steps: 0, reps: 3, lapses: 0, state: 2, last_review: new Date(t - 10 * 864e5) }, due: t - 1000, introducedAt: t - 30 * 864e5, lastCorrect: 1 });
+      const pick = words.filter((w) => w.deck === 'essentials' || w.deck === 'food').slice(0, 20);
+      await dbPut(p, 'cards', [...pick.slice(0, 10).map((w) => known(w.id, 'recognition')), ...pick.slice(10).map((w) => known(w.id, 'recall'))]);
+      await p.reload(); await p.locator('.tabbar').waitFor();
+    }
     const byPrompt = (en) => words.find((w) => w.en.join(' · ') === en);
     await tab(p, 'Study');
     await p.getByRole('button', { name: /Start review/ }).click();
@@ -196,7 +208,8 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
       const s = await state(p); if (s === 'done') break;
       const prompt = await card(p);
       if (s === 'typeJp') {
-        const w = byPrompt(prompt.split(' ')[0] === prompt ? prompt : prompt) ?? words.find((w) => prompt.startsWith(w.en.join(' · ')));
+        const en = (await p.locator('.big-card .en-prompt').innerText()).trim();
+        const w = words.find((x) => x.en.join(' · ') === en);
         if (w) {
           const { toRomaji } = require('wanakana');
           const reading = w.jp.replace(/\{([^|}]+)\|([^}]+)\}/g, '$2').replace(/[〜~]/g, '');
@@ -213,9 +226,9 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
       if (s === 'typeEn') {
         const isListen = await p.locator('.pill', { hasText: 'Listen' }).isVisible();
         if (isListen) listenTyped++;
-        // look up the meaning via the database by the shown Japanese
-        const plain = prompt.replace(/\s/g, '');
-        const w = words.find((w) => w.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1') === plain.replace(/[ぁ-ゖ]+(?=[ぁ-ゖ]*$)/, (m) => m) || plain.includes(w.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1')));
+        // look up the meaning via the database by the shown Japanese (without the furigana)
+        const shown = await p.locator('.big-card .prompt .jp').first().evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent.replace(/\s/g, ''); }).catch(() => '');
+        const w = words.find((x) => x.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1') === shown);
         const meaning = w ? w.en[0] : 'zzz';
         // introduce a small typo on longer words
         const typed = meaning.length > 6 ? meaning.slice(0, -2) + meaning.slice(-1) : meaning.toUpperCase();
@@ -233,8 +246,8 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
       }
       await answer(p);
     }
-    check('R5', 'typed Japanese accepted as romaji, hiragana or katakana', jpTried > 5 && jpRight === jpTried, `${jpRight}/${jpTried}`);
-    check('R5', 'typed English tolerates case and small typos', enTried > 5 && enRight === enTried, `${enRight}/${enTried}`);
+    check('R5', 'typed Japanese accepted as romaji, hiragana or katakana', jpTried >= 6 && jpRight === jpTried, `${jpRight}/${jpTried}`);
+    check('R5', 'typed English tolerates case and small typos', enTried >= 6 && enRight === enTried, `${enRight}/${enTried}`);
     check('R5', 'listening cards appear and play audio', listenTyped > 0 && (await p.evaluate(() => window.__spoken.length)) > 0, `${listenTyped} listening cards`);
     await p.getByRole('button', { name: 'Done' }).click().catch(() => {});
     // synonym: ask for 朝食 (breakfast formal), type asagohan
@@ -431,7 +444,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await p.locator('.undo-bar').waitFor();
     const total1 = +(await p.locator('.review-top .small').innerText()).split('/')[1];
     let ignoredId = (await db(p, 'words')).find((w) => w.suspended)?.id;
-    check('Ignore', 'ignoring during review removes all of that word\'s cards from the session', ignoredId && total1 === total0 - 2, `${prompt}: ${total0} -> ${total1}`);
+    check('Ignore', 'ignoring during review removes the word from the session', ignoredId && total1 === total0 - 1, `${prompt}: ${total0} -> ${total1}`);
     const nextPrompt = await card(p);
     check('Ignore', 'review moves on to another word', nextPrompt !== prompt, nextPrompt);
     await p.locator('.undo-bar').getByRole('button', { name: 'Undo' }).click();
@@ -553,6 +566,11 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await tab(p, 'Study');
     check('Trip', 'countdown shows days until the trip', /3[01] days until Japan/.test(await p.locator('.hero').innerText()), await p.locator('.hero').innerText());
     // session size
+    {
+      const t = Date.now();
+      const ws = (await db(p, 'words')).slice(0, 30);
+      await dbPut(p, 'cards', ws.map((w) => ({ id: `${w.id}|recognition`, wordId: w.id, dir: 'recognition', fsrs: { due: new Date(t - 1000), stability: 200, difficulty: 5, elapsed_days: 10, scheduled_days: 10, learning_steps: 0, reps: 3, lapses: 0, state: 2, last_review: new Date(t - 10 * 864e5) }, due: t - 1000, introducedAt: t - 30 * 864e5, lastCorrect: 1 })));
+    }
     await settingsSet(p, { sessionSize: 10, newPerDay: 15 });
     await tab(p, 'Study');
     check('Settings', 'session size setting applies', /10 cards/.test(await p.getByRole('button', { name: /Start review/ }).innerText()));

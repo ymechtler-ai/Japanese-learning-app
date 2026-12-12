@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { db } from '../lib/db';
 import { exportBackup, importBackup } from '../lib/backup';
 import { hasJapaneseVoice, speak, speechAvailable } from '../lib/speech';
-import { DIRECTIONS, DIRECTION_LABEL, EXERCISES, EXERCISE_LABEL, type AnswerMode, type Settings as S } from '../lib/types';
+import { DIFFICULTY, DIRECTIONS, DIRECTION_LABEL, EXERCISES, EXERCISE_LABEL, type AnswerMode, type Difficulty, type Settings as S } from '../lib/types';
 import { useApp } from '../state';
 
 declare const __BUILD_TIME__: string;
@@ -114,11 +114,25 @@ export function Settings() {
       <section className="card">
         <h3>Sessions</h3>
         <label>
+          Session difficulty
+          <select value={settings.difficulty} onChange={(e) => set('difficulty', e.target.value as Difficulty)}>
+            {(Object.keys(DIFFICULTY) as Difficulty[]).map((d) => (
+              <option key={d} value={d}>
+                {DIFFICULTY[d].label}: {DIFFICULTY[d].description}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="muted small">
+          Hard cards are new words, words you're still learning, and ones you got wrong. The rest of each session is words you
+          probably know, so you're not swamped. New words pause while you have reviews to catch up on.
+        </p>
+        <label>
           Cards per session: <b>{settings.sessionSize}</b>
           <input type="range" min={5} max={60} step={5} value={settings.sessionSize} onChange={(e) => set('sessionSize', +e.target.value)} />
         </label>
         <label>
-          New words per day: <b>{settings.newPerDay}</b>
+          Max new words per day: <b>{settings.newPerDay}</b>
           <input type="range" min={0} max={50} step={1} value={settings.newPerDay} onChange={(e) => set('newPerDay', +e.target.value)} />
         </label>
         <label>
