@@ -87,3 +87,12 @@ describe('database upgrade', () => {
     expect(await v2.practice.count()).toBe(1);
   });
 });
+
+describe('ignored words and sentences', () => {
+  it('counts ignored words as known for unlocking, so they never lock a sentence', async () => {
+    const { startedWordIds } = await import('../lib/practice');
+    const started = startedWordIds([], [{ id: 'w1', suspended: 1 }, { id: 'w2' }]);
+    expect(isUnlocked({ words: ['w1'] }, started)).toBe(true);
+    expect(isUnlocked({ words: ['w1', 'w2'] }, started)).toBe(false);
+  });
+});

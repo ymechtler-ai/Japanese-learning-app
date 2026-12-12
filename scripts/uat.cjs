@@ -418,6 +418,55 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await ctx.close();
   }
 
+  // ---------- Ignore list ----------
+  {
+    const { ctx, p } = await fresh();
+    await settingsSet(p, { directions: { recognition: true, recall: true, listening: false } });
+    await tab(p, 'Study');
+    await p.getByRole('button', { name: /Start review/ }).click();
+    await waitCard(p);
+    const total0 = +(await p.locator('.review-top .small').innerText()).split('/')[1];
+    const prompt = await card(p);
+    await p.getByRole('button', { name: 'Ignore this word' }).click();
+    await p.locator('.undo-bar').waitFor();
+    const total1 = +(await p.locator('.review-top .small').innerText()).split('/')[1];
+    let ignoredId = (await db(p, 'words')).find((w) => w.suspended)?.id;
+    check('Ignore', 'ignoring during review removes all of that word\'s cards from the session', ignoredId && total1 === total0 - 2, `${prompt}: ${total0} -> ${total1}`);
+    const nextPrompt = await card(p);
+    check('Ignore', 'review moves on to another word', nextPrompt !== prompt, nextPrompt);
+    await p.locator('.undo-bar').getByRole('button', { name: 'Undo' }).click();
+    check('Ignore', 'Undo takes it off the ignore list', !(await db(p, 'words')).some((w) => w.suspended) && !(await p.locator('.undo-bar').isVisible()));
+    await p.getByRole('button', { name: 'Ignore this word' }).click();
+    await p.waitForTimeout(300);
+    ignoredId = (await db(p, 'words')).find((w) => w.suspended)?.id;
+    await p.getByRole('button', { name: 'End session' }).click();
+    await tab(p, 'Words');
+    await p.locator('.chips').getByText(/Ignored/).click();
+    const chip = await p.locator('.chips .chip.on').innerText();
+    const rows = await p.locator('.word-list li').count();
+    check('Ignore', 'Words > Ignored lists the ignored word, with a count', rows === 1 && /\(1\)/.test(chip), `${chip}, ${rows} rows`);
+    await p.locator('.word-list li').getByRole('button', { name: 'Un-ignore' }).click();
+    await p.waitForTimeout(300);
+    check('Ignore', 'Un-ignore from the list puts it back', !(await db(p, 'words')).find((w) => w.id === ignoredId).suspended && (await p.locator('.word-list li').count()) === 0);
+    // ignore from the word list, then check reviews skip it
+    await p.locator('.chips').getByText('All').click();
+    await p.getByPlaceholder(/Search/).fill('こんにちは');
+    await p.locator('.word-list li').first().click();
+    await p.getByRole('button', { name: /Ignore this word/ }).click();
+    await p.locator('.sheet .icon-btn[aria-label=Close]').click();
+    await tab(p, 'Study');
+    const startBtn = p.getByRole('button', { name: /Start review|Learn/ }).first();
+    await startBtn.click();
+    let saw = false;
+    for (let i = 0; i < 60; i++) { const st = await state(p); if (st === 'done') break; if ((await card(p)).includes('こんにちは')) saw = true; await answer(p); }
+    check('Ignore', 'a word ignored from the word list never comes up in reviews', !saw);
+    await p.getByRole('button', { name: 'Done' }).click();
+    await tab(p, 'Decks');
+    check('Ignore', 'deck shows how many words are ignored', /1 ignored/.test(await p.locator('.card.deck').filter({ hasText: 'Greetings & Essentials' }).innerText()));
+    check('Ignore', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
   // ---------- R7: own words ----------
   {
     const { ctx, p } = await fresh();
@@ -470,8 +519,8 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     const art2 = words.find((w) => w.id === art.id);
     check('R7', 'editing keeps the word id, progress and note', art2.en.includes('sea world') && art2.myNote === 'Otaru has one' && (await db(p, 'cards')).filter((c) => c.wordId === art.id).length === cardsBefore && cardsBefore > 0, `${cardsBefore} cards`);
     // suspend
-    await p.getByRole('button', { name: /Pause/ }).click();
-    check('R7', 'pause marks the word suspended', (await db(p, 'words')).find((w) => w.id === art.id).suspended === 1);
+    await p.getByRole('button', { name: /Ignore this word/ }).click();
+    check('R7', '"Ignore this word" in the word sheet adds it to the ignore list', (await db(p, 'words')).find((w) => w.id === art.id).suspended === 1 && (await p.getByText('On your ignore list').isVisible()));
     // search variants
     await p.locator('.sheet .icon-btn[aria-label=Close]').click();
     await settingsSet(p, { disabledDecks: [] });
@@ -489,7 +538,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     // starter words can't be deleted, only paused
     await p.getByPlaceholder(/Search/).fill('station');
     await p.locator('.word-list li').first().click();
-    check('R7', 'starter words: no delete/edit, can pause', !(await p.getByRole('button', { name: 'Delete' }).isVisible()) && (await p.getByRole('button', { name: /Pause/ }).isVisible()));
+    check('R7', 'starter words: no delete/edit, can pause', !(await p.getByRole('button', { name: 'Delete' }).isVisible()) && (await p.getByRole('button', { name: /Ignore this word/ }).isVisible()));
     check('R7', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
     await ctx.close();
   }

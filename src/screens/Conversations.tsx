@@ -17,10 +17,10 @@ function when(card: PracticeCard | undefined, now: number) {
 }
 
 export function Conversations({ onExit }: { onExit: () => void }) {
-  const { cards, practice } = useApp();
+  const { cards, practice, words } = useApp();
   const [playing, setPlaying] = useState<string | null>(null);
   const now = Date.now();
-  const list = useMemo(() => orderScenes(practice, startedWordIds(cards), now), [practice, cards]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => orderScenes(practice, startedWordIds(cards, words), now), [practice, cards, words]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (playing) return <ScenePlayer scene={SCENES_BY_ID.get(playing)!} onExit={() => setPlaying(null)} />;
 

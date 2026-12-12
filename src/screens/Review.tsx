@@ -33,6 +33,8 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
   const [missed, setMissed] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [synonym, setSynonym] = useState<WordRow | null>(null);
+  const [ignored, setIgnored] = useState<WordRow | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const item = queue[pos];
@@ -60,8 +62,17 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
     if (item && !word) setPos((p) => p + 1);
   }, [item, word]);
 
+  const undoBar = ignored && (
+    <div className="undo-bar" role="status">
+      <span>
+        Ignored <Ruby jp={ignored.jp} mode="never" />
+      </span>
+      <button className="link" onClick={undoIgnore}>Undo</button>
+    </div>
+  );
+
   if (!item) {
-    return <Summary tally={tally} missed={missed} onDone={async () => { await refresh(); onExit(); }} />;
+    return <>{undoBar}<Summary tally={tally} missed={missed} onDone={async () => { await refresh(); onExit(); }} /></>;
   }
   if (!word) return null;
 
@@ -85,6 +96,29 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
     }
     setResult(ok);
     reveal();
+  }
+
+  /** Put the word on the ignore list: it leaves this session now and future sessions until un-ignored. */
+  async function ignoreWord() {
+    if (!item || !word || busy) return;
+    await db.words.update(word.id, { suspended: 1 });
+    setQueue((q) => [...q.slice(0, pos), ...q.slice(pos + 1).filter((i) => i.wordId !== word.id)]);
+    setPhase('question');
+    setTyped('');
+    setResult(null);
+    setSynonym(null);
+    setThinkMs(null);
+    setStarted(Date.now());
+    setIgnored(word);
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setIgnored(null), 6000);
+  }
+
+  async function undoIgnore() {
+    if (!ignored) return;
+    await db.words.update(ignored.id, { suspended: 0 });
+    clearTimeout(undoTimer.current);
+    setIgnored(null);
   }
 
   async function grade(g: Grade, countedCorrect = g !== Rating.Again) {
@@ -136,12 +170,14 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
         <span className="muted small">{pos + 1}/{queue.length}</span>
       </div>
       <div className="muted small center">{title}</div>
+      {undoBar}
 
       <div className="card big-card">
         <div className="card-tags">
           {item.isNew && item.attempt === 0 && <span className="pill pill-new">New</span>}
           {item.attempt > 0 && <span className="pill pill-retry">Again</span>}
           <span className="pill">{dirLabel(item.dir)}</span>
+          <button className="link ignore-btn" onClick={ignoreWord} aria-label="Ignore this word">🚫 Ignore</button>
         </div>
 
         <Prompt key={`${pos}-${word.id}`} word={word} dir={item.dir} reveal={phase === 'answer'} />

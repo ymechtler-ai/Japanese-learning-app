@@ -36,7 +36,7 @@ export function Home({
     return cards.filter((c) => c.fsrs.last_review && dayKey(new Date(c.fsrs.last_review).getTime()) === today).length;
   }, [cards, now]);
   const active = words.filter((w) => !w.retired).length;
-  const started = useMemo(() => startedWordIds(cards), [cards]);
+  const started = useMemo(() => startedWordIds(cards, words), [cards, words]);
   const sentencePlan = useMemo(() => buildSentenceSession(practice, started, settings, now), [practice, started, settings, now]);
   // Caught up but more sentences are unlocked: offer a few beyond today's limit.
   const moreSentences = useMemo(

@@ -45,6 +45,7 @@ export interface WordRow extends DeckWord {
   retired: 0 | 1;
   addedAt: number;
   // ---- user state (never overwritten by content sync) ----
+  /** 1 = on the ignore list: never shown in word reviews until un-ignored (progress kept). */
   suspended?: 0 | 1;
   triaged?: 0 | 1;
   myNote?: string;

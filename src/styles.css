@@ -248,3 +248,11 @@ rt { font-size: 0.5em; color: var(--accent); font-weight: 500; }
 .review.convo { height: 100dvh; min-height: 0; overflow: hidden; }
 .convo .chat { min-height: 0; }
 .convo > .grade-area, .convo > .btn, .convo > .card { flex-shrink: 0; margin-top: 0; }
+
+/* Ignore */
+.card-tags .ignore-btn { margin-left: auto; font-size: 0.8rem; color: var(--muted); text-decoration: none; }
+.big-card .card-tags { align-self: stretch; }
+.undo-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--text); color: var(--bg); border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; }
+.undo-bar .link { color: var(--accent-soft); font-weight: 700; }
+.undo-bar .jp { font-size: 1rem; }
+.st-ignored.pill { background: var(--muted); color: var(--bg); }

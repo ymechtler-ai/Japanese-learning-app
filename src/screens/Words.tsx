@@ -12,19 +12,20 @@ import { resetWordProgress } from '../lib/study';
 import { DIRECTION_LABEL, type ReviewLogRow, type WordRow } from '../lib/types';
 import { useApp } from '../state';
 
-type Filter = 'all' | WordStatus | 'mine' | 'suspended';
+type Filter = 'all' | WordStatus | 'mine' | 'ignored';
 const FILTERS: [Filter, string][] = [
   ['all', 'All'], ['struggling', 'Struggling'], ['learning', 'Learning'], ['known', 'Known'],
-  ['mastered', 'Mastered'], ['new', 'New'], ['mine', 'Mine'], ['suspended', 'Suspended'],
+  ['mastered', 'Mastered'], ['new', 'New'], ['mine', 'Mine'], ['ignored', 'Ignored'],
 ];
 
 export function Words({ deckFilter, setDeckFilter }: { deckFilter: string; setDeckFilter: (d: string) => void }) {
-  const { words, cardsByWord, decks, settings } = useApp();
+  const { words, cardsByWord, decks, settings, refresh } = useApp();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState<'one' | 'bulk' | null>(null);
 
+  const ignoredCount = useMemo(() => words.filter((w) => w.suspended && !w.retired).length, [words]);
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const needleKana = needle ? toHiragana(needle) : '';
@@ -33,7 +34,7 @@ export function Words({ deckFilter, setDeckFilter }: { deckFilter: string; setDe
       if (deckFilter && w.deck !== deckFilter) return false;
       const st = wordStatus(cardsByWord.get(w.id) ?? []);
       if (filter === 'mine' && w.source !== 'user') return false;
-      if (filter === 'suspended' ? !w.suspended : filter !== 'all' && filter !== 'mine' && st !== filter) return false;
+      if (filter === 'ignored' ? !w.suspended : filter !== 'all' && filter !== 'mine' && st !== filter) return false;
       if (needle) {
         const hay = `${toPlain(w.jp)} ${toReading(w.jp)} ${toHiragana(toReading(w.jp))} ${w.en.join(' ')} ${(w.tags ?? []).join(' ')}`.toLowerCase();
         if (!hay.includes(needle) && !hay.includes(needleKana)) return false;
@@ -60,10 +61,16 @@ export function Words({ deckFilter, setDeckFilter }: { deckFilter: string; setDe
       </div>
       <div className="chips">
         {FILTERS.map(([f, label]) => (
-          <button key={f} className={`chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>{label}</button>
+          <button key={f} className={`chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>
+            {label}
+            {f === 'ignored' && ignoredCount ? ` (${ignoredCount})` : ''}
+          </button>
         ))}
       </div>
-      <p className="muted small">{list.length} words</p>
+      <p className="muted small">
+        {list.length} words
+        {filter === 'ignored' && " · ignored words don't come up in word reviews until you un-ignore them (your progress is kept)"}
+      </p>
       <ul className="word-list tappable">
         {list.map((w) => {
           const st = wordStatus(cardsByWord.get(w.id) ?? []);
@@ -71,7 +78,20 @@ export function Words({ deckFilter, setDeckFilter }: { deckFilter: string; setDe
             <li key={w.id} onClick={() => setOpen(w.id)}>
               <Ruby jp={w.jp} mode={settings.furigana === 'never' ? 'never' : 'always'} />
               <span className="grow muted">{w.en.join(' · ')}</span>
-              <span className={`pill st-${w.suspended ? 'suspended' : st}`}>{w.suspended ? 'paused' : st}</span>
+              {w.suspended ? (
+                <button
+                  className="btn small"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    await db.words.update(w.id, { suspended: 0 });
+                    await refresh();
+                  }}
+                >
+                  Un-ignore
+                </button>
+              ) : (
+                <span className={`pill st-${st}`}>{st}</span>
+              )}
             </li>
           );
         })}
@@ -123,6 +143,7 @@ function WordDetail({ id, onClose }: { id: string; onClose: () => void }) {
         {w.note && <div className="note">💡 {w.note}</div>}
         <button className="icon-btn" onClick={() => speak(toReading(w.jp), settings.speechRate)} aria-label="Play audio">🔊</button>
         <div className="muted small">{deck?.icon} {deck?.name}{w.source === 'user' ? ' · added by you' : ''}</div>
+        {w.suspended ? <div className="pill st-ignored">On your ignore list</div> : null}
         <Related word={w} />
       </div>
 
@@ -154,7 +175,7 @@ function WordDetail({ id, onClose }: { id: string; onClose: () => void }) {
 
       <div className="row wrap">
         <button className="btn small" onClick={() => save({ suspended: w.suspended ? 0 : 1 })}>
-          {w.suspended ? 'Resume studying' : 'Pause (don’t show)'}
+          {w.suspended ? '↩︎ Un-ignore (study again)' : '🚫 Ignore this word'}
         </button>
         {cards.length > 0 && (
           <button className="btn small" onClick={async () => { if (confirm('Reset all progress for this word?')) { await resetWordProgress(id); await refresh(); } }}>

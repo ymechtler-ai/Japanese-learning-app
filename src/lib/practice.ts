@@ -3,7 +3,7 @@ import { db } from './db';
 import { SCENES, SENTENCES, type SentenceRow } from './practiceContent';
 import { dailyJitter, dayKey, makeScheduler, NEW_SHARE, reviveCard } from './srs';
 import { toPlain } from './furigana';
-import type { CardRow, Exercise, PracticeCard, SceneDef, Settings } from './types';
+import type { CardRow, Exercise, PracticeCard, SceneDef, Settings, WordRow } from './types';
 import { EXERCISES } from './types';
 
 export const sentenceCardId = (id: string) => `s:${id}`;
@@ -35,8 +35,14 @@ export function isUnlocked(s: { words: string[] }, startedWords: Set<string>): b
   return s.words.every((w) => startedWords.has(w));
 }
 
-export function startedWordIds(cards: CardRow[]): Set<string> {
-  return new Set(cards.map((c) => c.wordId));
+/**
+ * Words that count as known for unlocking sentences and scenes: started ones, plus ignored ones
+ * (ignoring a word keeps it out of word reviews but shouldn't lock every sentence that uses it).
+ */
+export function startedWordIds(cards: CardRow[], words: Pick<WordRow, 'id' | 'suspended'>[] = []): Set<string> {
+  const s = new Set(cards.map((c) => c.wordId));
+  for (const w of words) if (w.suspended) s.add(w.id);
+  return s;
 }
 
 /** Share of a scene's words you've started (0-1). */

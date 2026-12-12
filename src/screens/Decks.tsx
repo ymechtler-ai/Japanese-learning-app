@@ -9,16 +9,20 @@ export function Decks({ browse }: { browse: (deck: string) => void }) {
   const [triage, setTriage] = useState<string | null>(null);
 
   const counts = useMemo(() => {
-    const m = new Map<string, Record<WordStatus | 'total' | 'unsorted', number>>();
-    for (const d of decks) m.set(d.id, { total: 0, new: 0, learning: 0, known: 0, mastered: 0, struggling: 0, unsorted: 0 });
+    const m = new Map<string, Record<WordStatus | 'total' | 'unsorted' | 'ignored', number>>();
+    for (const d of decks) m.set(d.id, { total: 0, new: 0, learning: 0, known: 0, mastered: 0, struggling: 0, unsorted: 0, ignored: 0 });
     for (const w of words) {
       if (w.retired) continue;
       const c = m.get(w.deck);
       if (!c) continue;
+      if (w.suspended) {
+        c.ignored++;
+        continue;
+      }
       const cs = cardsByWord.get(w.id) ?? [];
       c.total++;
       c[wordStatus(cs)]++;
-      if (!cs.length && !w.triaged && !w.suspended) c.unsorted++;
+      if (!cs.length && !w.triaged) c.unsorted++;
     }
     return m;
   }, [decks, words, cardsByWord]);
@@ -46,6 +50,7 @@ export function Decks({ browse }: { browse: (deck: string) => void }) {
                 <b>{d.name}</b>
                 <div className="muted small">
                   {c.total} words · {c.mastered + c.known} known · {c.learning + c.struggling} learning · {c.new} new
+                  {c.ignored ? ` · ${c.ignored} ignored` : ''}
                 </div>
               </div>
               <label className="switch">
