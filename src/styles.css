@@ -116,8 +116,9 @@ rt { font-size: 0.5em; color: var(--accent); font-weight: 500; }
 .progress div { height: 100%; background: var(--accent); transition: width 0.25s; }
 .big-card { align-items: center; padding: 12px 16px 20px; min-height: 260px; }
 .card-tags { align-self: flex-start; display: flex; gap: 6px; }
-.big-card > .card-tags + .prompt { margin-top: auto; }
-.big-card > :last-child { margin-bottom: auto; }
+/* The question stays put when the answer appears (no jump, so no OLED afterimage): it sits at a
+   fixed distance from the top of the card and the answer opens up underneath it. */
+.big-card > .card-tags + .prompt { margin-top: 28px; }
 .prompt { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .en-prompt { font-size: 1.6rem; font-weight: 600; }
 .answer { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; text-align: center; }
