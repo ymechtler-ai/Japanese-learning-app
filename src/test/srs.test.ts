@@ -39,7 +39,7 @@ describe('session building', () => {
     const s: Settings = { ...DEFAULT_SETTINGS, newPerDay: 5 };
     const yesterday = { ...known('a', 'recognition', now + DAY), introducedAt: now - DAY };
     const today = { ...known('b', 'recognition', now + DAY), introducedAt: now - 3_600_000 };
-    const items = buildReviewSession({ words, cards: [yesterday, today], settings: s, now }, ['food']).items;
+    const items = buildReviewSession({ words, cards: [yesterday, today], settings: s, now }, ['food'], { fill: false }).items;
     expect(items.map((i) => `${i.wordId}:${i.dir}`)).toEqual(['a:recall']);
   });
 
@@ -240,5 +240,46 @@ describe('turning on listening (or any direction) later', () => {
     const withListening = [...cards, newCardRow('w-00', 'listening', now3)];
     expect(countIntroducedToday(withListening, now3)).toBe(0);
     expect(countAddedDirectionsToday(withListening, now3)).toBe(1);
+  });
+});
+
+describe('filling sessions up', () => {
+  const now5 = new Date('2026-12-22T12:00:00').getTime();
+  const ws = Array.from({ length: 40 }, (_, i) => word(`k${String(i).padStart(2, '0')}`));
+  const s: Settings = { ...settings, newPerDay: 0 };
+  // 3 due, 25 known and not due (due in 1..25 days), 6 problem words not due
+  const dueNow = ws.slice(0, 3).map((w) => known(w.id, 'recognition', now5 - 3_600_000));
+  const past = now5 - 2 * DAY; // last reviewed two days ago
+  const later = ws.slice(3, 28).map((w, i) => known(w.id, 'recognition', now5 + (i + 1) * DAY, past));
+  const problems = ws.slice(28, 34).map((w) => ({ ...known(w.id, 'recognition', now5 + 5 * DAY, past), lastCorrect: 0 as const }));
+  const cards = [...dueNow, ...later, ...problems];
+
+  it('tops the session up to its full size', () => {
+    const plan = buildReviewSession({ words: ws, cards, settings: s, now: now5 }, ['food']);
+    expect(plan.items).toHaveLength(20);
+    expect(plan.extraCount).toBe(17);
+    expect(plan.items.filter((i) => !i.extra).map((i) => i.wordId).sort()).toEqual(['k00', 'k01', 'k02']);
+  });
+
+  it('puts your problem words in first, then the words coming due soonest', () => {
+    const ids = buildReviewSession({ words: ws, cards, settings: s, now: now5 }, ['food']).items.map((i) => i.wordId);
+    for (const p of problems) expect(ids).toContain(p.wordId);
+    const aheadPicked = ids.filter((id) => later.some((c) => c.wordId === id)).sort();
+    expect(aheadPicked).toEqual(later.slice(0, 11).map((c) => c.wordId)); // soonest due first
+  });
+
+  it('keeps problem words to half the session when there are other words to mix in', () => {
+    const manyProblems = ws.map((w) => ({ ...known(w.id, 'recognition', now5 + 5 * DAY, past), lastCorrect: 0 as const }));
+    const mixed = [...manyProblems.slice(0, 30), ...later.slice(0, 10).map((c) => ({ ...c, wordId: `z${c.wordId}`, id: `z${c.id}` }))];
+    const words2 = [...ws, ...later.slice(0, 10).map((c) => word(`z${c.wordId}`))];
+    const plan = buildReviewSession({ words: words2, cards: mixed, settings: s, now: now5 }, ['food']);
+    expect(plan.items).toHaveLength(20);
+    expect(plan.items.filter((i) => !i.wordId.startsWith('z'))).toHaveLength(10);
+  });
+
+  it("doesn't bring back cards answered in the last 10 minutes", () => {
+    const justDone = later.map((c) => ({ ...c, fsrs: { ...c.fsrs, last_review: new Date(now5 - 120_000) } }));
+    const plan = buildReviewSession({ words: ws, cards: [...dueNow, ...justDone], settings: s, now: now5 }, ['food']);
+    expect(plan.items).toHaveLength(3);
   });
 });

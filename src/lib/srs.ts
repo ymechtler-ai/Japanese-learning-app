@@ -131,6 +131,8 @@ export interface StudyItem {
   wordId: string;
   dir: Direction;
   isNew: boolean;
+  /** Not due yet: added to fill the session (a problem word, or practising ahead). */
+  extra?: boolean;
 }
 
 export interface BuildInput {
@@ -364,6 +366,8 @@ export interface SessionPlan {
   newPaused: NewPause;
   /** Cards still being learned (learning/relearning). */
   learning: number;
+  /** Cards added to fill the session that weren't due yet (problem words, then practising ahead). */
+  extraCount: number;
 }
 
 /**
@@ -399,12 +403,15 @@ export function interleave(easy: StudyItem[], hard: StudyItem[], warmUp = 3): St
  *   added once it has been recognised on an earlier day
  * - the rest are due cards you're likely to know, oldest first
  * - easy cards first to warm up, hard ones spread out between them
+ * - if that's still short of the session size, top it up (fill, on by default): hard cards left
+ *   over and your problem words first (up to half the session), then practising ahead on the
+ *   words coming due soonest; nothing answered in the last 10 minutes
  * forceNew (the "Learn more" button) skips the keeping-up check.
  */
 export function buildReviewSession(
   { words, cards, settings, now }: BuildInput,
   deckOrder: string[],
-  opts: { forceNew?: boolean } = {},
+  opts: { forceNew?: boolean; fill?: boolean } = {},
 ): SessionPlan {
   const prof = DIFFICULTY[settings.difficulty] ?? DIFFICULTY.balanced;
   const size = settings.sessionSize;
@@ -455,6 +462,34 @@ export function buildReviewSession(
   const extra = Math.max(0, Math.min(hardDue.length - hardBudget, easy.length - hard.length, size - easy.length - hard.length));
   if (extra > 0) hard.splice(hardBudget, 0, ...hardDue.slice(hardBudget, hardBudget + extra).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false })));
 
+  // Top up to a full session: problem words first, then practise ahead
+  let extraCount = 0;
+  if (opts.fill !== false && easy.length + hard.length < size) {
+    const used = new Set([...easy, ...hard].map((i) => cardId(i.wordId, i.dir)));
+    const recent = now - 10 * 60_000;
+    const usable = (c: CardRow) => !used.has(c.id) && !(c.fsrs.last_review && new Date(c.fsrs.last_review).getTime() > recent);
+    const item = (c: CardRow): StudyItem => ({ wordId: c.wordId, dir: c.dir, isNew: false, extra: c.due > now });
+    const weakPool = [
+      ...hardDue.filter(usable),
+      ...mine
+        .filter((c) => c.due > now && usable(c) && (isHardCard(c, now) || weakness(c, now) > 0.25))
+        .sort((a, b) => weakness(b, now) - weakness(a, now)),
+    ];
+    const weakIds = new Set(weakPool.map((c) => c.id));
+    const ahead = mine.filter((c) => c.due > now && usable(c) && !weakIds.has(c.id)).sort((a, b) => a.due - b.due);
+    const half = Math.floor(size / 2);
+    let w = 0;
+    const takeWeak = (n: number) => {
+      const got = weakPool.slice(w, w + Math.max(0, n)).map(item);
+      w += got.length;
+      hard.push(...got);
+    };
+    takeWeak(Math.min(size - easy.length - hard.length, half - hard.length));
+    easy.push(...ahead.slice(0, size - easy.length - hard.length).map(item));
+    takeWeak(size - easy.length - hard.length); // nothing else left: more problem words
+    extraCount = [...easy, ...hard].filter((i) => i.extra).length;
+  }
+
   return {
     items: spreadSiblings(interleave(easy, hard), SIBLING_GAP, groupLookup(words)),
     dueCount: due.length,
@@ -462,6 +497,7 @@ export function buildReviewSession(
     hardCount: hard.length,
     newPaused,
     learning,
+    extraCount,
   };
 }
 

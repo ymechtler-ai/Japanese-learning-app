@@ -182,6 +182,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
         <div className="card-tags">
           {item.isNew && item.attempt === 0 && <span className="pill pill-new">New</span>}
           {item.attempt > 0 && <span className="pill pill-retry">Again</span>}
+          {item.extra && item.attempt === 0 && <span className="pill">Extra practice</span>}
           <span className="pill">{dirLabel(item.dir)}</span>
           <button className="link ignore-btn" onClick={ignoreWord} aria-label="Ignore this word">🚫 Ignore</button>
         </div>

@@ -73,9 +73,13 @@ export function Home({
         </div>
         {plan.items.length > 0 ? (
           <>
-            <button className="btn primary wide" onClick={() => start(plan.items, 'Review')}>
-              Start review · {plan.items.length} cards
+            {!plan.dueCount && !plan.newCount && <p className="center">Nothing due right now 🎉 Here's some extra practice.</p>}
+            <button className="btn primary wide" onClick={() => start(plan.items, plan.dueCount || plan.newCount ? 'Review' : 'Extra practice')}>
+              {plan.dueCount || plan.newCount ? 'Start review' : 'Extra practice'} · {plan.items.length} cards
             </button>
+            {plan.extraCount > 0 && (plan.dueCount > 0 || plan.newCount > 0) && (
+              <p className="muted small center">Topped up with {plan.extraCount} extra practice cards, your problem words first.</p>
+            )}
             {plan.newPaused === 'backlog' && (
               <p className="muted small center">New words paused: catch up on {plan.dueCount} reviews first.</p>
             )}
@@ -85,14 +89,12 @@ export function Home({
             {plan.newPaused === 'daily' && <p className="muted small center">That's all your new words for today.</p>}
           </>
         ) : (
-          <>
-            <p className="center">Nothing due right now. 🎉</p>
-            {extra.items.length > 0 && (
-              <button className="btn primary wide" onClick={() => start(extra.items, 'Extra new words')}>
-                Learn {extra.newCount} more new words
-              </button>
-            )}
-          </>
+          <p className="center">Nothing due right now. 🎉</p>
+        )}
+        {plan.newPaused && plan.newPaused !== 'backlog' && extra.newCount > 0 && (
+          <button className="btn wide" onClick={() => start(extra.items, 'Extra new words')}>
+            Learn {extra.newCount} more new words
+          </button>
         )}
       </div>
 

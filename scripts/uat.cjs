@@ -431,6 +431,44 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await ctx.close();
   }
 
+  // ---------- Full-length sessions ----------
+  {
+    const { ctx, p } = await fresh();
+    const t = Date.now();
+    const ws = (await db(p, 'words')).filter((w) => w.deck === 'food' || w.deck === 'verbs').slice(0, 40);
+    const mk = (w, due, extra = {}) => ({ id: `${w.id}|recognition`, wordId: w.id, dir: 'recognition', fsrs: { due: new Date(due), stability: 200, difficulty: 5, elapsed_days: 10, scheduled_days: 10, learning_steps: 0, reps: 3, lapses: 0, state: 2, last_review: new Date(t - 2 * 864e5) }, due, introducedAt: t - 30 * 864e5, lastCorrect: 1, ...extra });
+    const due3 = ws.slice(0, 3).map((w) => mk(w, t - 3_600_000));
+    const later = ws.slice(3, 30).map((w, i) => mk(w, t + (i + 1) * 864e5));
+    const problems = ws.slice(30, 36).map((w) => mk(w, t + 5 * 864e5, { lastCorrect: 0 }));
+    await dbPut(p, 'cards', [...due3, ...later, ...problems]);
+    await settingsSet(p, { newPerDay: 0 });
+    await tab(p, 'Study');
+    const btn = await p.getByRole('button', { name: /Start review/ }).innerText();
+    const note = await p.locator('.card').first().innerText();
+    check('Fill', 'with only 3 due, the session is topped up to 20', /20 cards/.test(btn) && /Topped up with 17 extra practice cards/.test(note), btn);
+    await p.getByRole('button', { name: /Start review/ }).click();
+    let extras = 0, problemSeen = 0;
+    const problemIds = new Set(problems.map((c) => c.wordId));
+    const all = await db(p, 'words');
+    for (let i = 0; i < 40; i++) {
+      const st = await state(p); if (st === 'done') break;
+      if (await p.locator('.card-tags .pill', { hasText: 'Extra practice' }).isVisible()) extras++;
+      const shown = await p.locator('.big-card .prompt .jp').first().evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent.replace(/\s/g, ''); }).catch(() => '');
+      const w = all.find((x) => x.jp.replace(/\{([^|}]+)\|[^}]+\}/g, '$1') === shown);
+      if (w && problemIds.has(w.id)) problemSeen++;
+      await answer(p);
+    }
+    check('Fill', 'extra cards are labelled and include all your problem words', extras === 17 && problemSeen === 6, `${extras} labelled, ${problemSeen}/6 problem words`);
+    await p.getByRole('button', { name: 'Done' }).click();
+    // nothing due at all: an extra practice session is offered
+    const now2 = Date.now();
+    await dbPut(p, 'cards', (await db(p, 'cards')).map((c) => ({ ...c, due: now2 + 864e5, fsrs: { ...c.fsrs, due: new Date(now2 + 864e5), last_review: new Date(now2 - 864e5) } })));
+    await p.reload(); await p.locator('.tabbar').waitFor();
+    check('Fill', 'nothing due: offers an Extra practice session', (await p.getByText("Here's some extra practice").isVisible()) && /Extra practice · 20 cards/.test(await p.getByRole('button', { name: /Extra practice/ }).innerText()));
+    check('Fill', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
   // ---------- Ignore list ----------
   {
     const { ctx, p } = await fresh();

@@ -37,6 +37,10 @@ yet or keeps getting wrong, not to words already known.
   - **New words only when keeping up:** paused while more reviews are due than fit in a session
     or while 12 / 18 / 25 cards are still being learned (the home screen says why); at most
     5 / 7 / 10 new words per session, plus the daily maximum. "Learn more" overrides the pause.
+  - **Full-length sessions:** if due cards and new words don't fill the session, it is topped up
+    with your problem words first (missed, forgotten before, slow; up to half the session),
+    then by practising ahead on the words coming due soonest. Cards answered in the last 10
+    minutes are skipped; these cards are labelled "Extra practice".
   - **Staged directions:** a new word starts with Japanese → English (plus listening);
     English → Japanese is added once it was recognised on an earlier day.
   - **Gentle retries:** a missed card comes back once (twice if brand new; Challenging allows 2
