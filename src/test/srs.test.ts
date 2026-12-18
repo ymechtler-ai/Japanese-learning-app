@@ -221,12 +221,23 @@ describe('turning on listening (or any direction) later', () => {
   // 30 well-known words in both directions, not due yet: you're caught up
   const cards = words.slice(0, 30).flatMap((w) => (['recognition', 'recall'] as const).map((dir) => known(w.id, dir, now3 + DAY)));
 
-  it('adds listening cards for words you already know, best-known first, within the hard-card room', () => {
+  it('adds listening cards for words you already know as familiar cards, best-known first, filling the session', () => {
     const strong = cards.map((c) => (c.wordId === 'w-17' ? { ...c, fsrs: { ...c.fsrs, stability: 500 } } : c));
     const plan = buildReviewSession({ words: words.slice(0, 30), cards: strong, settings: sOn, now: now3 }, ['food']);
     const listening = plan.items.filter((i) => i.dir === 'listening');
-    expect(listening).toHaveLength(8); // balanced: 8 of 20
+    expect(listening).toHaveLength(20); // familiar words aren't limited to the hard-card room
     expect(listening.some((i) => i.wordId === 'w-17')).toBe(true);
+  });
+
+  it('listening only: your started words by ear, no brand-new words', () => {
+    const only: Settings = { ...sOn, directions: { recognition: false, recall: false, listening: true } };
+    const someDue = cards.map((c, i) => (i < 8 ? { ...c, due: now3 - DAY } : c));
+    const plan = buildReviewSession({ words, cards: someDue, settings: only, now: now3 }, ['food']);
+    expect(plan.items).toHaveLength(20);
+    expect(plan.items.every((i) => i.dir === 'listening')).toBe(true);
+    expect(plan.items.some((i) => Number(i.wordId.slice(2)) >= 30)).toBe(false); // w-30..w-39 were never started
+    expect(plan.newCount).toBe(0);
+    expect(plan.newPaused).toBe('needs-reading');
   });
 
   it('pauses them too while reviews are backed up', () => {

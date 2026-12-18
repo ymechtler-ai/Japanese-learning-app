@@ -41,6 +41,10 @@ yet or keeps getting wrong, not to words already known.
     with your problem words first (missed, forgotten before, slow; up to half the session),
     then by practising ahead on the words coming due soonest. Cards answered in the last 10
     minutes are skipped; these cards are labelled "Extra practice".
+  - **Fewer directions = practice mode:** each direction has its own schedule. New words only
+    enter through Japanese → English; with it unticked (e.g. listening only) sessions use only
+    words already started. Listening cards for words you already know count as familiar, not
+    hard, and fill the session right after due cards (best-known first).
   - **Staged directions:** a new word starts with Japanese → English (plus listening);
     English → Japanese is added once it was recognised on an earlier day.
   - **Gentle retries:** a missed card comes back once (twice if brand new; Challenging allows 2

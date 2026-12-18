@@ -224,7 +224,7 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
         }
       }
       if (s === 'typeEn') {
-        const isListen = await p.locator('.pill', { hasText: 'Listen' }).isVisible();
+        const isListen = await p.locator('.card-tags .pill').filter({ hasText: /^👂 Listen$/ }).isVisible();
         if (isListen) listenTyped++;
         // look up the meaning via the database by the shown Japanese (without the furigana)
         const shown = await p.locator('.big-card .prompt .jp').first().evaluate((el) => { const c = el.cloneNode(true); c.querySelectorAll('rt').forEach((r) => r.remove()); return c.textContent.replace(/\s/g, ''); }).catch(() => '');
@@ -466,6 +466,28 @@ const card = async (p) => (await p.locator('.big-card .prompt').innerText()).rep
     await p.reload(); await p.locator('.tabbar').waitFor();
     check('Fill', 'nothing due: offers an Extra practice session', (await p.getByText("Here's some extra practice").isVisible()) && /Extra practice · 20 cards/.test(await p.getByRole('button', { name: /Extra practice/ }).innerText()));
     check('Fill', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
+    await ctx.close();
+  }
+
+  // ---------- Listening only ----------
+  {
+    const { ctx, p } = await fresh();
+    const t = Date.now();
+    const ws = (await db(p, 'words')).filter((w) => w.deck === 'food').slice(0, 25);
+    const mk = (w, dir, due) => ({ id: `${w.id}|${dir}`, wordId: w.id, dir, fsrs: { due: new Date(due), stability: 20, difficulty: 5, elapsed_days: 3, scheduled_days: 10, learning_steps: 0, reps: 3, lapses: 0, state: 2, last_review: new Date(t - 3 * 864e5) }, due, introducedAt: t - 30 * 864e5, lastCorrect: 1 });
+    await dbPut(p, 'cards', [...ws.map((w, i) => mk(w, 'recognition', i < 10 ? t - 864e5 : t + 5 * 864e5)), ...ws.slice(0, 4).map((w) => mk(w, 'listening', t - 864e5))]);
+    await settingsSet(p, { directions: { recognition: false, recall: false, listening: true } });
+    await tab(p, 'Study');
+    const note = await p.locator('.card').first().innerText();
+    check('Listening', 'listening only: home explains no new words and offers a full session', /Practising words you've already started/.test(note) && /20 cards/.test(note), note.replace(/\n/g, ' '));
+    await p.getByRole('button', { name: /Start review/ }).click();
+    const started = new Set(ws.map((w) => w.id));
+    const before = new Set((await db(p, 'cards')).map((c) => c.wordId));
+    for (let i = 0; i < 40; i++) { const st = await state(p); if (st === 'done') break; await answer(p); }
+    const cardsAfter = await db(p, 'cards');
+    const brandNew = cardsAfter.filter((c) => !before.has(c.wordId));
+    check('Listening', 'listening only: only words you had started, all by ear, no brand-new words', brandNew.length === 0 && cardsAfter.filter((c) => c.dir === 'listening').length === 20 && cardsAfter.every((c) => started.has(c.wordId)), `${brandNew.length} brand-new, ${cardsAfter.filter((c) => c.dir === 'listening').length} listening cards`);
+    check('Listening', 'no page errors', p.__errors.length === 0, p.__errors.join('; '));
     await ctx.close();
   }
 

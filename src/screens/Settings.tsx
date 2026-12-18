@@ -94,8 +94,10 @@ export function Settings() {
           Typing Japanese: use the Japanese keyboard in Gboard, or just type romaji (e.g. “taberu”) and it's converted.
         </p>
         <p className="muted small">
-          Switching on a direction for words you've already started adds its cards gradually: a few per session (up to your
-          new-words-per-day number each day), starting with the words you know best. New words get all ticked directions.
+          Each direction has its own schedule, so ticking fewer directions shows fewer cards due. New words always start with
+          Japanese → English: with it unticked (e.g. listening only), sessions use only words you've already started. Listening
+          cards for words you know are added as you go, best-known first; English → Japanese is added once you've recognised a
+          word on an earlier day.
         </p>
       </section>
 

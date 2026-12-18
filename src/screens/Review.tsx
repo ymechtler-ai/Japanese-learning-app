@@ -180,7 +180,7 @@ export function Review({ items, title, onExit }: { items: StudyItem[]; title: st
 
       <div className="card big-card">
         <div className="card-tags">
-          {item.isNew && item.attempt === 0 && <span className="pill pill-new">New</span>}
+          {item.isNew && item.attempt === 0 && <span className="pill pill-new">{item.dir === 'listening' ? 'First listen' : 'New'}</span>}
           {item.attempt > 0 && <span className="pill pill-retry">Again</span>}
           {item.extra && item.attempt === 0 && <span className="pill">Extra practice</span>}
           <span className="pill">{dirLabel(item.dir)}</span>

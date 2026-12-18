@@ -87,6 +87,12 @@ export function Home({
               <p className="muted small center">New words paused while {plan.learning} cards are still being learned.</p>
             )}
             {plan.newPaused === 'daily' && <p className="muted small center">That's all your new words for today.</p>}
+            {plan.newPaused === 'needs-reading' && (
+              <p className="muted small center">
+                Practising words you've already started. New words come in through Japanese → English: tick it in Settings
+                to learn new ones.
+              </p>
+            )}
           </>
         ) : (
           <p className="center">Nothing due right now. 🎉</p>

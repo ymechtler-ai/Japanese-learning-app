@@ -354,7 +354,7 @@ export function pickNewWords(words: WordRow[], cards: CardRow[], settings: Setti
 /** Share of a sentence session kept for new sentences when reviews are backed up (practice.ts). */
 export const NEW_SHARE = 0.3;
 
-export type NewPause = 'backlog' | 'learning' | 'daily' | null;
+export type NewPause = 'backlog' | 'learning' | 'daily' | 'needs-reading' | null;
 
 export interface SessionPlan {
   items: StudyItem[];
@@ -400,7 +400,10 @@ export function interleave(easy: StudyItem[], hard: StudyItem[], warmUp = 3): St
  * - new words only when you're keeping up: not while more reviews are due than fit in a session,
  *   nor while many cards are still being learned; at most a few per session and per day
  * - a brand-new word starts with Japanese → English only (plus listening); English → Japanese is
- *   added once it has been recognised on an earlier day
+ *   added once it has been recognised on an earlier day. With Japanese → English unticked (e.g.
+ *   listening only), no brand-new words at all: the session uses words you've already started
+ * - listening cards for words you already know count as familiar, not hard: they fill the session
+ *   right after the due cards, best-known first
  * - the rest are due cards you're likely to know, oldest first
  * - easy cards first to warm up, hard ones spread out between them
  * - if that's still short of the session size, top it up (fill, on by default): hard cards left
@@ -425,6 +428,12 @@ export function buildReviewSession(
     .sort((a, b) => a.due - b.due || dailyJitter(a.id, now) - dailyJitter(b.id, now));
   const learning = mine.filter((c) => c.fsrs.state === State.Learning || c.fsrs.state === State.Relearning).length;
 
+  // Listening cards for words you already know (another direction learned and not hard): familiar
+  const familiarWord = new Set(cards.filter((c) => ok.has(c.wordId) && c.fsrs.state === State.Review && !isHardCard(c, now)).map((c) => c.wordId));
+  const nextCards = missingCards(words, cards, settings, now);
+  const familiarListening = nextCards.filter((i) => i.dir === 'listening' && familiarWord.has(i.wordId));
+  const familiarIds = new Set(familiarListening.map((i) => cardId(i.wordId, i.dir)));
+
   const hardBudget = Math.max(1, Math.round(size * prof.hardShare));
   const hard: StudyItem[] = hardDue.slice(0, hardBudget).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
   let slots = hardBudget - hard.length;
@@ -439,8 +448,11 @@ export function buildReviewSession(
     const first = firstStageDirections(settings);
     const wordAllowance = Math.max(0, settings.newPerDay - countIntroducedToday(cards, now));
     const addedAllowance = Math.max(0, settings.newPerDay - countAddedDirectionsToday(cards, now));
-    const added = missingCards(words, cards, settings, now).slice(0, addedAllowance);
-    const candidates = pickNewWords(words, cards, settings, deckOrder, Math.min(wordAllowance, prof.newWordsPerSession), now);
+    const added = nextCards.filter((i) => !familiarIds.has(cardId(i.wordId, i.dir))).slice(0, addedAllowance);
+    // Brand-new words are met by reading them first (Japanese → English)
+    const candidates = settings.directions.recognition
+      ? pickNewWords(words, cards, settings, deckOrder, Math.min(wordAllowance, prof.newWordsPerSession), now)
+      : [];
     // Share the slots: next-stage cards for words you know, then new words, then any slots left
     let addedSlots = Math.min(added.length, candidates.length ? Math.ceil(slots / 2) : slots);
     const newWords = candidates.slice(0, Math.floor((slots - addedSlots) / first.length));
@@ -454,10 +466,12 @@ export function buildReviewSession(
     slots -= newItems.length;
     if (!newItems.length && wordAllowance === 0) newPaused = 'daily';
   }
+  if (!settings.directions.recognition) newPaused = 'needs-reading';
   hard.push(...newItems);
 
   const easyRoom = size - hard.length;
   const easy: StudyItem[] = easyDue.slice(0, easyRoom).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false }));
+  easy.push(...familiarListening.slice(0, Math.max(0, easyRoom - easy.length)));
   // Few familiar cards to mix in? Allow more hard reviews, but never more hard than easy.
   const extra = Math.max(0, Math.min(hardDue.length - hardBudget, easy.length - hard.length, size - easy.length - hard.length));
   if (extra > 0) hard.splice(hardBudget, 0, ...hardDue.slice(hardBudget, hardBudget + extra).map((c) => ({ wordId: c.wordId, dir: c.dir, isNew: false })));
